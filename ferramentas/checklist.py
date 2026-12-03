@@ -73,10 +73,9 @@ def herdado(raiz, nomes, pastas, dono, token):
             return True, "no próprio repositório"
     if dono:
         for p in pastas:
-            for n in nomes:
-                alvo = f"{p}/{n}" if p else n
-                if api(f"repos/{dono}/.github/contents/{alvo}", None) is not None:
-                    return True, "herdado da organização"
+            listagem = api(f"repos/{dono}/.github/contents/{p}", token)
+            if isinstance(listagem, list) and any(e.get("name", "").lower() in nomes for e in listagem):
+                return True, "herdado da organização"
     return False, ""
 
 
