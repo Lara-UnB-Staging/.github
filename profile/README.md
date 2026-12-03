@@ -3,8 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/POLITICA.md"><img alt="Política dos repositórios" src="https://img.shields.io/badge/pol%C3%ADtica-dos%20reposit%C3%B3rios-0d4d3a?style=for-the-badge"></a>
-  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/CHECKLIST.md"><img alt="Checklist" src="https://img.shields.io/badge/checklist-14%20itens-0b2a4a?style=for-the-badge"></a>
+  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/POLITICA.md"><img alt="Política dos repositórios" src="https://img.shields.io/badge/pol%C3%ADtica-dos%20reposit%C3%B3rios-007aa5?style=for-the-badge"></a>
+  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/CHECKLIST.md"><img alt="Checklist" src="https://img.shields.io/badge/checklist-14%20itens-08202f?style=for-the-badge"></a>
   <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/CONTRIBUTING.md"><img alt="Como contribuir" src="https://img.shields.io/badge/como-contribuir-2b6cb0?style=for-the-badge"></a>
 </p>
 
