@@ -37,10 +37,11 @@ Nome em minúsculas, palavras separadas por hífen, começando pelo tipo:
 
 ## 📚 Repositórios
 
-**2 repositórios** · 2 com mudanças no último ano · atualizado em 03/12/2026
+**3 repositórios** · 3 com mudanças no último ano · atualizado em 03/12/2026
 
 | Repositório | O que é | Tipo | Qualidade | Última mudança |
 |---|---|---|---|---|
+| [exemplo-firmware](https://github.com/Lara-UnB-Staging/exemplo-firmware) | Exemplo de firmware ESP32 no padrão do LARA: leitura de sensor analógico com média | — | [![Qualidade](https://github.com/Lara-UnB-Staging/exemplo-firmware/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/exemplo-firmware/actions/workflows/qualidade.yml) | 2026-12-03 |
 | [exemplo-sensor](https://github.com/Lara-UnB-Staging/exemplo-sensor) | Demonstração: leitura de sensor pela serial, corrigida para o padrão do LARA | — | [![Qualidade](https://github.com/Lara-UnB-Staging/exemplo-sensor/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/exemplo-sensor/actions/workflows/qualidade.yml) | 2026-12-03 |
 | [modelo-repositorio](https://github.com/Lara-UnB-Staging/modelo-repositorio) | Modelo para começar um projeto do LARA já no padrão: README, licença, .gitignore, CHANGELOG e verificação… | — | [![Qualidade](https://github.com/Lara-UnB-Staging/modelo-repositorio/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/modelo-repositorio/actions/workflows/qualidade.yml) | 2026-12-03 |
 
