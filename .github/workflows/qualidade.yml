@@ -95,7 +95,7 @@ jobs:
           qlty --version
           [ -f .qlty/qlty.toml ] || qlty init --no --skip-plugins > /dev/null 2>&1 || true
           qlty smells --all --sarif --no-snippets > "$RUNNER_TEMP/smells.sarif" || true
-          qlty metrics --all --max-depth 1 --quiet > "$RUNNER_TEMP/metricas.txt" 2>&1 || true
+          qlty metrics --all --sort complexity --limit 10 --quiet > "$RUNNER_TEMP/metricas.txt" 2>&1 || true
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: ${{ github.repository_owner }}/.github
