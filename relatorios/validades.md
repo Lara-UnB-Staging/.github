@@ -5,6 +5,7 @@ Conferência de 03/12/2026. Passo a passo em [MANUTENCAO.md](https://github.com/
 - [ ] **ROS 1 Noetic (última versão do ROS 1)** (laboratório, bloqueia: não): vencido há 551 dias. Já perdeu o suporte. Projeto ativo: migrar para ROS 2. Projeto concluído: registrar no README o ambiente em que funciona (Ubuntu 20.04 + Noetic) e, se possível, um Dockerfile que recria esse ambiente; depois arquivar.
 - [ ] **Python 2** (laboratório, bloqueia: não): vencido há 2528 dias. Já perdeu o suporte. Projeto ativo: converter para Python 3. Projeto concluído: registrar o ambiente no README e arquivar.
 - [ ] **Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble)** (laboratório, bloqueia: não): vencido há 63 dias. Já perdeu o suporte. Vai junto com a migração para Ubuntu 24.04 e ROS 2 Jazzy, que usam Python 3.12.
+- [ ] **Proteção da branch principal** (sistema, bloqueia: não): 1 repositório(s) sem a proteção básica: medicao-linha-de-base. Um administrador roda: python ferramentas/protecao.py Lara-UnB-Staging --simular e depois sem --simular.
 
 ## Todos os itens
 
@@ -27,4 +28,4 @@ Conferência de 03/12/2026. Passo a passo em [MANUTENCAO.md](https://github.com/
 | Python 2 | laboratório | 01/01/2020 | — | vencido há 2528 dias |
 | Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble) | laboratório | 01/10/2026 | — | vencido há 63 dias |
 | Repositório sentinela (Lara-UnB-Staging/modelo-repositorio) | sistema | — | — | em dia |
-| Proteção da branch principal | sistema | — | — | em dia |
+| Proteção da branch principal | sistema | — | — | 1 repositório(s) sem a proteção básica: medicao-linha-de-base |
