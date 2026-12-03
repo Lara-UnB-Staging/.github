@@ -6,7 +6,7 @@
 #
 # Campos de cada item:
 #   nome       o que é, em poucas palavras
-#   tipo       sistema (o que a verificação automática usa) ou laboratorio (o que os projetos do LARA usam)
+#   tipo       sistema (o que a verificação automática usa) ou laboratório (o que os projetos do LARA usam)
 #   onde       arquivo ou lugar em que aparece
 #   vence      data em que perde o suporte (AAAA-MM-DD); deixe vazio se não houver data anunciada
 #   revisar    data da próxima conferência manual, para itens sem data de fim
@@ -114,7 +114,7 @@
   bloqueia: não
 
 - nome: ROS 1 Noetic (última versão do ROS 1)
-  tipo: laboratorio
+  tipo: laboratório
   onde: "28 dos 81 repositórios do LARA usam ROS 1 (levantamento de 03/12/2026)"
   vence: 2025-05-31
   fonte: https://www.ros.org/reps/rep-2000.html
@@ -122,7 +122,7 @@
   bloqueia: não
 
 - nome: ROS 2 Humble
-  tipo: laboratorio
+  tipo: laboratório
   onde: "repositórios em ROS 2 que usam Ubuntu 22.04"
   vence: 2027-05-31
   fonte: https://endoflife.date/ros-2
@@ -131,7 +131,7 @@
   bloqueia: não
 
 - nome: Python 2
-  tipo: laboratorio
+  tipo: laboratório
   onde: "16 dos 81 repositórios do LARA ainda têm código em Python 2 (levantamento de 03/12/2026)"
   vence: 2020-01-01
   fonte: https://www.python.org/doc/sunset-python-2/
@@ -139,7 +139,7 @@
   bloqueia: não
 
 - nome: Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble)
-  tipo: laboratorio
+  tipo: laboratório
   onde: "projetos em Ubuntu 22.04"
   vence: 2026-10-01
   fonte: https://endoflife.date/python
