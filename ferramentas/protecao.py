@@ -1,12 +1,15 @@
 """Aplica e confere a proteção padrão do LARA na branch principal de cada repositório.
 
 No plano gratuito do GitHub não existe regra única para a organização inteira, então esta ferramenta cria a
-mesma regra ("Padrão LARA") em cada repositório. São dois níveis:
+mesma regra ("Padrão LARA") em cada repositório. São três níveis:
 
-    básico   todos os repositórios: ninguém apaga a branch principal nem reescreve o histórico dela
-             (force push). O aluno continua podendo enviar direto para a main.
-    equipe   repositórios com o topic lara-equipe: além do básico, mudança só entra por pull request, com uma
-             aprovação e com a verificação automática passando.
+    mínimo   só o repositório .github e os que ainda não têm a verificação automática: ninguém apaga a
+             branch principal nem reescreve o histórico dela (force push).
+    básico   todos os repositórios com a verificação automática: além do mínimo, mudança só entra na main
+             por pull request e com a verificação passando (README, licença, nada de segredo, código novo
+             explicado e sem erro grave). Não precisa de aprovação de outra pessoa: quem trabalha sozinho abre
+             o pull request e junta ele mesmo assim que a verificação fica verde.
+    equipe   repositórios com o topic lara-equipe: além do básico, uma aprovação de outra pessoa.
 
 Os administradores da organização podem passar por cima da regra em emergência, por exemplo para apagar do
 histórico uma senha publicada por engano.
@@ -88,31 +91,29 @@ def tem_verificacao(organizacao, repositorio):
     return "pull_request" in texto
 
 
-def montar_regra(nivel, com_verificacao):
+def montar_regra(nivel):
     """Monta o conteúdo da regra para a API de rulesets.
 
     Args:
-        nivel: "básico" ou "equipe".
-        com_verificacao: se True, exige que as verificações automáticas passem (só no nível equipe).
+        nivel: "mínimo", "básico" ou "equipe".
 
     Returns:
         Dicionário no formato da API de rulesets do GitHub.
     """
     regras = [{"type": "deletion"}, {"type": "non_fast_forward"}]
     liberados = [{"actor_id": 1, "actor_type": "OrganizationAdmin", "bypass_mode": "always"}]
-    if nivel == "equipe":
+    if nivel in ("básico", "equipe"):
         regras.append({"type": "pull_request", "parameters": {
-            "required_approving_review_count": 1,
-            "dismiss_stale_reviews_on_push": True,
+            "required_approving_review_count": 1 if nivel == "equipe" else 0,
+            "dismiss_stale_reviews_on_push": nivel == "equipe",
             "require_code_owner_review": False,
             "require_last_push_approval": False,
             "required_review_thread_resolution": False,
         }})
-        if com_verificacao:
-            regras.append({"type": "required_status_checks", "parameters": {
-                "strict_required_status_checks_policy": False,
-                "required_status_checks": [{"context": nome} for nome in VERIFICACOES],
-            }})
+        regras.append({"type": "required_status_checks", "parameters": {
+            "strict_required_status_checks_policy": False,
+            "required_status_checks": [{"context": nome} for nome in VERIFICACOES],
+        }})
     return {
         "name": NOME_DA_REGRA,
         "target": "branch",
@@ -123,15 +124,23 @@ def montar_regra(nivel, com_verificacao):
     }
 
 
-def nivel_de(repo):
-    """Escolhe o nível pelo topic do repositório.
+def nivel_de(repo, com_verificacao):
+    """Escolhe o nível pelo topic do repositório e pela presença da verificação automática.
 
-    O repositório .github fica sempre no nível básico: os robôs que atualizam a página da organização e o
+    O repositório .github fica sempre no nível mínimo: os robôs que atualizam a página da organização e o
     relatório de validades gravam direto na main, e o GitHub só aceita liberar o GitHub Actions de uma regra
-    quando ele está instalado como aplicativo na organização.
+    quando ele está instalado como aplicativo na organização. Repositório sem a verificação também fica no
+    mínimo, porque exigir uma verificação que nunca roda travaria todo pull request.
+
+    Args:
+        repo: dados do repositório na API.
+        com_verificacao: se o workflow Qualidade LARA roda em pull request nele.
+
+    Returns:
+        "mínimo", "básico" ou "equipe".
     """
-    if repo["name"] == ".github":
-        return "básico"
+    if repo["name"] == ".github" or not com_verificacao:
+        return "mínimo"
     return "equipe" if TOPIC_EQUIPE in repo.get("topics", []) else "básico"
 
 
@@ -142,12 +151,11 @@ def aplicar(organizacao, repo, simular):
         Uma linha de texto com o que foi feito.
     """
     nome = repo["name"]
-    nivel = nivel_de(repo)
-    com_verificacao = nivel == "equipe" and tem_verificacao(organizacao, nome)
-    regra = montar_regra(nivel, com_verificacao)
+    nivel = nivel_de(repo, nome != ".github" and tem_verificacao(organizacao, nome))
+    regra = montar_regra(nivel)
     extra = ""
-    if nivel == "equipe" and not com_verificacao:
-        extra = " (sem exigir a verificação: o workflow Qualidade LARA não roda em pull request aqui)"
+    if nivel == "mínimo" and nome != ".github":
+        extra = " (falta ligar a verificação Qualidade LARA; depois, rode esta ferramenta de novo)"
     _, existentes = api("GET", f"/repos/{organizacao}/{nome}/rulesets")
     atual = next((r for r in existentes or [] if isinstance(r, dict) and r.get("name") == NOME_DA_REGRA), None)
     if simular:
@@ -162,22 +170,25 @@ def aplicar(organizacao, repo, simular):
 
 
 def conferir(organizacao):
-    """Lista os repositórios ativos cuja branch principal ainda não tem a proteção básica.
+    """Lista os repositórios ativos sem proteção e os que ainda não exigem a verificação para entrar na main.
 
     Só lê dados públicos, então funciona com o token comum do GitHub Actions.
 
     Returns:
-        Lista com o nome dos repositórios sem proteção.
+        Par (sem_protecao, sem_criterios): nomes dos repositórios sem a proteção mínima e dos que têm a
+        proteção mas deixam código entrar na main sem passar pela verificação automática.
     """
-    faltando = []
+    sem_protecao, sem_criterios = [], []
     for repo in listar_repositorios(organizacao):
         if repo.get("archived") or repo.get("fork"):
             continue
         codigo, regras = api("GET", f"/repos/{organizacao}/{repo['name']}/rules/branches/{repo['default_branch']}")
         tipos = {r.get("type") for r in regras} if codigo == 200 and isinstance(regras, list) else set()
         if not {"deletion", "non_fast_forward"} <= tipos:
-            faltando.append(repo["name"])
-    return faltando
+            sem_protecao.append(repo["name"])
+        elif repo["name"] != ".github" and not {"pull_request", "required_status_checks"} <= tipos:
+            sem_criterios.append(repo["name"])
+    return sem_protecao, sem_criterios
 
 
 def main():
@@ -191,8 +202,9 @@ def main():
     args = parser.parse_args()
 
     if args.conferir:
-        faltando = conferir(args.organizacao)
-        print(f"{len(faltando)} repositório(s) sem a proteção básica: {', '.join(faltando) or 'nenhum'}")
+        sem_protecao, sem_criterios = conferir(args.organizacao)
+        print(f"{len(sem_protecao)} repositório(s) sem proteção: {', '.join(sem_protecao) or 'nenhum'}")
+        print(f"{len(sem_criterios)} repositório(s) sem exigir a verificação: {', '.join(sem_criterios) or 'nenhum'}")
         return
     for repo in listar_repositorios(args.organizacao):
         # Repositório arquivado já é só leitura, e em fork a branch principal acompanha o projeto de origem.

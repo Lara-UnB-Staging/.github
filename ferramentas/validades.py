@@ -229,12 +229,17 @@ def main():
                                   "Detalhes em MANUTENCAO.md."})
         resultados.append(conferir_sentinela(repositorio, arquivo_workflow, hoje))
     if args.protecao and not args.sem_rede:
-        faltando = protecao.conferir(args.protecao)
+        sem_protecao, sem_criterios = protecao.conferir(args.protecao)
         itens.append({"nome": "Proteção da branch principal", "tipo": "sistema", "bloqueia": "não",
                       "se_parar": "Um administrador roda: python ferramentas/protecao.py "
                                   f"{args.protecao} --simular e depois sem --simular."})
-        resultados.append([f"{len(faltando)} repositório(s) sem a proteção básica: {', '.join(faltando)}"]
-                          if faltando else [])
+        avisos = []
+        if sem_protecao:
+            avisos.append(f"{len(sem_protecao)} repositório(s) sem proteção: {', '.join(sem_protecao)}")
+        if sem_criterios:
+            avisos.append(f"{len(sem_criterios)} repositório(s) em que o código entra na main sem passar pela "
+                          f"verificação (falta ligar a Qualidade LARA): {', '.join(sem_criterios)}")
+        resultados.append(avisos)
     texto = relatorio(itens, resultados, hoje)
     pendentes = sum(1 for avisos in resultados if avisos)
 

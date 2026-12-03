@@ -1,4 +1,4 @@
-"""Confere um repositório contra o checklist do LARA (14 itens).
+"""Confere um repositório contra o checklist do LARA (17 itens).
 
 Lê os arquivos da pasta e, quando há ``--repo``, consulta a API do GitHub para a
 descrição, os topics, a licença e os arquivos herdados do repositório ``.github``
@@ -43,6 +43,15 @@ CONFIG_REAL = re.compile(r"(?i)^(\.env|config\.(ya?ml|json|ini|toml)|settings\.(
                          r"|secrets?\.(ya?ml|json))$")
 CONFIG_EXEMPLO = re.compile(r"(?i)(example|exemplo|sample|template|modelo)")
 CONVENCIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+")
+AMBIENTE = re.compile(r"(?im)^#{1,4}.*(ambiente testado|ambiente de teste|tested (on|environment)|compatibilidade"
+                      r"|compatibility|vers[õo]es testadas|requisitos de sistema)")
+CATKIN = re.compile(r"<buildtool_depend>\s*catkin\s*<|find_package\s*\(\s*catkin|catkin_package\s*\(")
+PYTHON2 = re.compile(r"(?m)^\s*print\s+(?![\s(=])[\"'\w%]|^\s*except\s+[\w.]+\s*,\s*\w+\s*:")
+LEGADO_CITADO = {"ROS 1": re.compile(r"(?i)\b(noetic|melodic|kinetic|lunar|indigo|jade|ros\s*1)\b"),
+                 "Python 2": re.compile(r"(?i)python\s*2")}
+DEMO = re.compile(r"(?im)^#{1,4}.*(demonstra|resultado|results?|demo\b|funcionando|galeria|gallery|v[íi]deo"
+                  r"|screenshots?|imagens|fotos?)")
+MIDIA = re.compile(r"(?i)(youtube\.com|youtu\.be|vimeo\.com|\.gif\b|\.mp4\b|\.webm\b)")
 
 
 def arquivos(raiz):
@@ -317,6 +326,88 @@ def itens_herdados(raiz, dono, token):
     return itens
 
 
+def plataformas_legadas(raiz):
+    """Descobre se o projeto usa plataforma que não recebe mais atualização (ROS 1 ou Python 2).
+
+    ROS 1 é reconhecido pelo catkin no ``package.xml`` ou no ``CMakeLists.txt``; Python 2,
+    pelo ``print`` sem parênteses ou pelo ``except Erro, e:``.
+
+    Args:
+        raiz: Pasta do repositório.
+
+    Returns:
+        Lista com ``"ROS 1"`` e/ou ``"Python 2"``.
+    """
+    legado = []
+    for arq in arquivos(raiz):
+        nome = arq.name.lower()
+        if "ROS 1" not in legado and nome in ("package.xml", "cmakelists.txt") and CATKIN.search(ler(arq)):
+            legado.append("ROS 1")
+        elif "Python 2" not in legado and nome.endswith(".py") and PYTHON2.search(ler(arq)):
+            legado.append("Python 2")
+        if len(legado) == 2:
+            break
+    return legado
+
+
+def secao(texto, padrao):
+    """Devolve o texto de uma seção do README, do título até o próximo título do mesmo nível ou acima.
+
+    Args:
+        texto: Conteúdo do README.
+        padrao: Expressão que reconhece a linha de título.
+
+    Returns:
+        O texto da seção, ou ``""`` se não houver.
+    """
+    m = padrao.search(texto)
+    if not m:
+        return ""
+    nivel = len(re.match(r"#+", texto[m.start():]).group())
+    resto = texto[m.end():]
+    fim = re.search(r"(?m)^#{1,%d}\s" % nivel, resto)
+    return resto[:fim.start()] if fim else resto
+
+
+def itens_ambiente_e_vitrine(raiz):
+    """Avalia os itens 15 (ambiente testado), 16 (demonstração e resultados) e 17 (como citar).
+
+    O item 15 é obrigatório quando o projeto usa ROS 1 ou Python 2: usar uma plataforma
+    antiga é permitido (às vezes o estudo exige), mas quem chegar depois precisa saber em
+    que versões o projeto funcionava.
+
+    Args:
+        raiz: Pasta do repositório.
+
+    Returns:
+        Lista de itens.
+    """
+    readme = achar(raiz, {"readme.md", "readme.rst", "readme.txt", "readme"})
+    texto = ler(readme) if readme else ""
+    ambiente = secao(texto, AMBIENTE)
+    legado = plataformas_legadas(raiz)
+    nao_citado = [p for p in legado if not LEGADO_CITADO[p].search(ambiente)]
+    if legado:
+        ok15 = bool(ambiente) and not nao_citado
+        det15 = ("usa " + " e ".join(legado) + "; " + ("seção encontrada" if ok15 else
+                 "falta a seção 'Ambiente testado'" if not ambiente else "a seção não cita " + ", ".join(nao_citado)))
+    else:
+        ok15, det15 = bool(ambiente), "seção encontrada" if ambiente else ""
+    demo = bool(DEMO.search(texto)) or bool(MIDIA.search(texto))
+    return [
+        novo_item("15", "Ambiente testado (versões em que o projeto funciona)",
+                  "obrigatório" if legado else "recomendado", ok15, det15,
+                  "Acrescente ao README a seção '## Ambiente testado' com sistema, ROS, Python e placa usados e, "
+                  "se for versão antiga, o motivo (ex.: 'ROS 1 Noetic: o driver do sensor só existe para ROS 1')."),
+        novo_item("16", "Demonstração e resultados", "recomendado", demo, "",
+                  "Mostre que funciona: acrescente '## Demonstração' com foto, GIF, vídeo ou gráfico de resultado, "
+                  "e o que a pessoa deve ver ao rodar."),
+        novo_item("17", "Como citar (CITATION.cff)", "recomendado", (raiz / "CITATION.cff").is_file(), "",
+                  "Copie o CITATION.cff do repositório modelo e troque título, autores e ano; o GitHub passa a "
+                  "mostrar o botão 'Cite this repository'."),
+    ]
+
+
 def avaliar(raiz, repo, token):
     """Avalia todos os itens do checklist.
 
@@ -332,7 +423,7 @@ def avaliar(raiz, repo, token):
     raiz = Path(raiz).resolve()
     meta = api(f"repos/{repo}", token) if repo else None
     itens = (itens_readme(raiz) + itens_repositorio(raiz, meta) + itens_seguranca(raiz)
-             + itens_herdados(raiz, repo.split("/")[0] if repo else "", token))
+             + itens_herdados(raiz, repo.split("/")[0] if repo else "", token) + itens_ambiente_e_vitrine(raiz))
     itens.sort(key=lambda i: (int(re.match(r"\d+", i["num"]).group()), i["num"]))
     return itens, commits_no_padrao(raiz)
 
