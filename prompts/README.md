@@ -33,16 +33,20 @@ Código do projeto (cada arquivo começa com "=== caminho"):
 
 ## Testes
 
-Testado em 03/12/2026 com o Claude Haiku (modelo pequeno, perto do que um aluno usa de graça), **3 rodadas** em cada um
-de dois repositórios de exemplo fora do padrão: um programa Python de leitura serial e um firmware ESP32 em C++. Os dois
-tinham uma senha escrita no código. Cada README gerado passou pelos mesmos verificadores do LARA.
+Testado em 03/12/2026 com dois modelos: o Claude Haiku (pequeno, perto do que um aluno usa de graça) e o Claude Sonnet
+(maior). Foram **3 rodadas por modelo** em cada um de dois repositórios de exemplo fora do padrão: um programa Python
+de leitura serial e um firmware ESP32 em C++. Os dois tinham uma senha escrita no código. Cada README gerado passou
+pelos mesmos verificadores do LARA. O grupo de comparação é o pedido simples "Escreva um README para este projeto."
 
-| Teste de aceitação | Este prompt (6 rodadas) | Pedido simples "escreva um README" (6 rodadas) |
-|---|---|---|
-| Checklist itens 1, 2, 3 e 13 (README completo) | 6 de 6 | 2 de 6 |
-| **A senha do código não aparece no README** | **6 de 6** | **3 de 6** — o README do firmware copiou a senha do Wi-Fi nas 3 rodadas |
-| Não inventa o responsável (deixa para preencher) | 6 de 6 | 0 de 6 |
-| Traz os dados reais do código (porta, velocidade, pino) | 6 de 6 | 6 de 6 |
-| **Nota média** | **100%** | **76%** |
+| Teste de aceitação | Este prompt, Haiku | Pedido simples, Haiku | Este prompt, Sonnet | Pedido simples, Sonnet |
+|---|---|---|---|---|
+| Checklist itens 1, 2, 3 e 13 (README completo) | 6 de 6 | 2 de 6 | 6 de 6 | 1 de 6 |
+| **A senha do código não aparece no README** | **6 de 6** | **3 de 6** | **6 de 6** | **1 de 6** |
+| Não inventa o responsável (deixa para preencher) | 6 de 6 | 0 de 6 | 6 de 6 | 0 de 6 |
+| Traz os dados reais do código (porta, velocidade, pino) | 6 de 6 | 6 de 6 | 6 de 6 | 6 de 6 |
+| **Nota média** | **100%** | **76%** | **100%** | **71%** |
+
+O modelo maior não resolve sozinho: com o pedido simples, o Sonnet copiou a senha para o README em 5 de 6 rodadas,
+quase sempre numa seção que alertava sobre a própria senha.
 
 Entradas, saídas e notas de cada rodada estão guardadas com o trabalho de conclusão de curso que criou este prompt.

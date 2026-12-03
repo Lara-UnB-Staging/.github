@@ -27,16 +27,21 @@ Arquivo:
 
 ## Testes
 
-Testado em 03/12/2026 com o Claude Haiku, **3 rodadas** em cada um de dois arquivos fora do padrão: `leitura.py`
-(Python, com um erro de digitação `brek` e uma senha) e `main.cpp` (firmware ESP32, com leitura fora do vetor e a senha
-do Wi-Fi). A lógica foi conferida comparando o código antes e depois, sem os comentários.
+Testado em 03/12/2026 com o Claude Haiku e o Claude Sonnet, **3 rodadas por modelo** em cada um de dois arquivos fora
+do padrão: `leitura.py` (Python, com um erro de digitação `brek` e uma senha) e `main.cpp` (firmware ESP32, com
+leitura fora do vetor e a senha do Wi-Fi). A lógica foi conferida comparando o código antes e depois, sem os
+comentários. O grupo de comparação é o pedido simples "Comente este código."
 
-| Teste de aceitação | Este prompt (6 rodadas) | Pedido simples "comente este código" (6 rodadas) |
-|---|---|---|
-| **Não mudou a lógica do código** | **6 de 6** | **5 de 6** — numa rodada a IA desligou a condição de parada do laço |
-| 80% ou mais do arquivo explicado | 6 de 6 | 4 de 6 |
-| Avisou do erro no código | 6 de 6 | 5 de 6 |
-| Avisou da senha escrita no código | 6 de 6 | 2 de 6 |
-| **Nota média** | **100%** | **67%** |
+| Teste de aceitação | Este prompt, Haiku | Pedido simples, Haiku | Este prompt, Sonnet | Pedido simples, Sonnet |
+|---|---|---|---|---|
+| **Não mudou o código** | **6 de 6** | **5 de 6** | **6 de 6** | **4 de 6** |
+| 80% ou mais do arquivo explicado | 6 de 6 | 4 de 6 | 6 de 6 | 3 de 6 |
+| Avisou do erro no código | 6 de 6 | 5 de 6 | 6 de 6 | 4 de 6 |
+| Avisou da senha escrita no código | 6 de 6 | 2 de 6 | 6 de 6 | 3 de 6 |
+| **Nota média** | **100%** | **67%** | **100%** | **58%** |
+
+Com o pedido simples, o Haiku desligou numa rodada a condição de parada do laço, e o Sonnet, em duas rodadas,
+corrigiu por conta própria o `brek` no meio dos comentários. A correção estava certa, mas foi escondida dentro de uma
+mudança que deveria ser só de comentários: é por isso que o prompt pede para apontar o erro e não mexer no código.
 
 Entradas, saídas e notas de cada rodada estão guardadas com o trabalho de conclusão de curso que criou este prompt.
