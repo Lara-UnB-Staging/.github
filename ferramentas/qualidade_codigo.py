@@ -27,7 +27,8 @@ IGNORAR = {".git", ".lara-ferramentas", "node_modules", "build", "install", "log
            "devel", "third_party", "thirdparty", "vendor", "external", "dependencies", "deps", "submodules"}
 EXT_PY = (".py",)
 EXT_C = (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".ino")
-FUNCAO_C = re.compile(r"^[A-Za-z_][\w:<>,\s\*&]*?[\s\*&]([A-Za-z_]\w*(?:::[A-Za-z_~]\w*)?)\s*\([^;{}]*\)\s*(const)?\s*\{?\s*$")
+FUNCAO_C = re.compile(r"^[A-Za-z_][\w:<>,\s\*&]*?[\s\*&]([A-Za-z_]\w*(?:::[A-Za-z_~]\w*)?)"
+                      r"\s*\([^;{}]*\)\s*(const)?\s*\{?\s*$")
 NAO_FUNCAO_C = {"if", "for", "while", "switch", "return", "else", "do", "sizeof", "catch"}
 
 
