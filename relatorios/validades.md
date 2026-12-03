@@ -3,7 +3,7 @@ Conferência de 03/12/2026. Passo a passo em [MANUTENCAO.md](https://github.com/
 ## Pede ação
 
 - [ ] **Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble)** (laboratório, bloqueia: não): vencido há 63 dias. Já perdeu o suporte. Vai junto com a migração para Ubuntu 24.04 e ROS 2 Jazzy, que usam Python 3.12.
-- [ ] **Proteção da branch principal** (sistema, bloqueia: não): 1 repositório(s) sem proteção: exemplo-ros1; 1 repositório(s) em que o código entra na main sem passar pela verificação (falta ligar a Qualidade LARA): medicao-linha-de-base. Um administrador roda: python ferramentas/protecao.py Lara-UnB-Staging --simular e depois sem --simular.
+- [ ] **Proteção da branch principal** (sistema, bloqueia: não): 1 repositório(s) em que o código entra na main sem passar pela verificação (falta ligar a Qualidade LARA): medicao-linha-de-base. Um administrador roda: python ferramentas/protecao.py Lara-UnB-Staging --simular e depois sem --simular.
 
 ## Todos os itens
 
@@ -28,4 +28,4 @@ Conferência de 03/12/2026. Passo a passo em [MANUTENCAO.md](https://github.com/
 | industrial_ci (compilação e testes de pacotes ROS) | sistema | — | 01/06/2027 | em dia |
 | Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble) | laboratório | 01/10/2026 | — | vencido há 63 dias |
 | Repositório sentinela (Lara-UnB-Staging/modelo-repositorio) | sistema | — | — | em dia |
-| Proteção da branch principal | sistema | — | — | 1 repositório(s) sem proteção: exemplo-ros1; 1 repositório(s) em que o código entra na main sem passar pela verificação (falta ligar a Qualidade LARA): medicao-linha-de-base |
+| Proteção da branch principal | sistema | — | — | 1 repositório(s) em que o código entra na main sem passar pela verificação (falta ligar a Qualidade LARA): medicao-linha-de-base |
