@@ -488,6 +488,11 @@ def main():
     itens, commits = avaliar(a.pasta, a.repo, token)
     texto, aprovado = resumo(itens, commits, a.repo)
     print(texto)
+    if os.environ.get("GITHUB_ACTIONS"):
+        # Anotação do GitHub Actions: aparece no resumo da execução, mesmo para quem não fez login.
+        for i in itens:
+            if i["nivel"] == "obrigatório" and i["ok"] is False:
+                print(f"::error title=LARA: item {i['num']} do checklist::{i['titulo']}. {i['dica']}")
     destino = os.environ.get("GITHUB_STEP_SUMMARY")
     if destino:
         with open(destino, "a", encoding="utf-8") as f:

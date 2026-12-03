@@ -617,6 +617,26 @@ def resumo(res):
     return "\n".join(linhas_md), not bloqueia
 
 
+def anotar(res):
+    """Marca cada problema que bloqueia na linha do código, no formato de anotação do GitHub Actions.
+
+    As anotações aparecem no resumo da execução e na aba de arquivos do pull request, ao lado da linha.
+
+    Args:
+        res: Resultados de ``medir_python``, ``medir_c`` e ``codigo_novo``.
+    """
+    if not os.environ.get("GITHUB_ACTIONS"):
+        return
+    novo = res.get("codigo_novo") or {}
+    problemas = ((res.get("python") or {}).get("erros_que_impedem_rodar", []) + novo.get("sem_explicacao", [])
+                 + novo.get("erros_cppcheck", []))
+    for problema in problemas[:10]:
+        m = re.match(r"(.+?):(\d+):\s*(.*)", problema)
+        if m:
+            texto = m.group(3).replace("%", "%25")
+            print(f"::error file={m.group(1)},line={m.group(2)},title=LARA: corrija antes de juntar::{texto}")
+
+
 def main():
     """Lê os argumentos, mede o código, mostra o resumo e define o código de saída."""
     p = argparse.ArgumentParser(description="Mede a qualidade do código Python e C/C++ de um repositório.")
@@ -645,6 +665,7 @@ def main():
         }
     texto, aprovado = resumo(res)
     print(texto)
+    anotar(res)
     destino = os.environ.get("GITHUB_STEP_SUMMARY")
     if destino:
         with open(destino, "a", encoding="utf-8") as f:
