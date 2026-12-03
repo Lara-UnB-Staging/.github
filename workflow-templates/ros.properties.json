@@ -1,0 +1,7 @@
+{
+  "name": "ROS LARA",
+  "description": "Compila o pacote ROS (ROS 1 ou ROS 2) e roda os testes dele num contêiner limpo. Troque ros-distro pela distribuição usada no projeto.",
+  "iconName": "lara",
+  "categories": ["C++", "Python", "CMake"],
+  "filePatterns": ["package.xml$"]
+}

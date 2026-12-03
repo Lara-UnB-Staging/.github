@@ -1,0 +1,25 @@
+name: ROS LARA (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      ros-distro:
+        description: Distribuição do ROS em que o projeto é compilado e testado (ex.: noetic, humble, jazzy)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  ros:
+    name: Compilação e testes (ROS ${{ inputs.ros-distro }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ros-industrial/industrial_ci@125164b9f1883cdf1858897a7146d1bebf2be5c6 # master de 01/06/2026
+        env:
+          ROS_DISTRO: ${{ inputs.ros-distro }}

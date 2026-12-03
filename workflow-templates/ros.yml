@@ -1,0 +1,16 @@
+name: ROS LARA
+
+on:
+  push:
+    branches: [$default-branch]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ros:
+    uses: Lara-UnB-Staging/.github/.github/workflows/ros.yml@main
+    with:
+      ros-distro: humble
