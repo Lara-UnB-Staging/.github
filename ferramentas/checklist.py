@@ -1,3 +1,15 @@
+"""Confere um repositório contra o checklist do LARA (14 itens).
+
+Lê os arquivos da pasta e, quando há ``--repo``, consulta a API do GitHub para a
+descrição, os topics, a licença e os arquivos herdados do repositório ``.github``
+da organização. Mostra um resumo em português, com "Como resolver" para cada item
+que falta, e sai com código 1 se faltar algum item obrigatório.
+
+Uso::
+
+    python checklist.py . --repo lara-unb/meu-projeto --json checklist.json
+"""
+
 import argparse
 import json
 import os
@@ -7,7 +19,8 @@ import sys
 import urllib.request
 from pathlib import Path
 
-IGNORAR = {".git", ".lara-ferramentas", "node_modules", "build", "install", "log", "venv", ".venv", "__pycache__", "devel"}
+IGNORAR = {".git", ".lara-ferramentas", "node_modules", "build", "install", "log", "venv", ".venv", "__pycache__",
+           "devel"}
 MAX_BYTES = 1_000_000
 
 SEGREDOS = [
@@ -21,15 +34,26 @@ SEGREDOS = [
 ]
 
 INSTALAR = re.compile(r"(?im)^#{1,4}.*(instala|install|requisito|requirement|depend|setup|configura|build|compila)")
-RODAR = re.compile(r"(?im)^#{1,4}.*(rodar|executa|uso|usar|usage|run|como usar|getting started|in[ií]cio r[aá]pido|quick ?start)")
+RODAR = re.compile(r"(?im)^#{1,4}.*(rodar|executa|uso|usar|usage|run|como usar|getting started"
+                   r"|in[ií]cio r[aá]pido|quick ?start)")
 ESTRUTURA = re.compile(r"(?im)^#{1,4}.*(estrutura|structure|organiza|pastas|diret[oó]rios|folders)")
-HARDWARE = re.compile(r"(?im)^#{1,4}.*(hardware|interface|t[oó]pico|topic|pinagem|pinout|protocolo|protocol|sensor|dispositivo|device|n[oó]s|nodes|api)")
-CONFIG_REAL = re.compile(r"(?i)^(\.env|config\.(ya?ml|json|ini|toml)|settings\.(ya?ml|json|ini|toml)|secrets?\.(ya?ml|json))$")
+HARDWARE = re.compile(r"(?im)^#{1,4}.*(hardware|interface|t[oó]pico|topic|pinagem|pinout|protocolo|protocol|sensor"
+                      r"|dispositivo|device|n[oó]s|nodes|api)")
+CONFIG_REAL = re.compile(r"(?i)^(\.env|config\.(ya?ml|json|ini|toml)|settings\.(ya?ml|json|ini|toml)"
+                         r"|secrets?\.(ya?ml|json))$")
 CONFIG_EXEMPLO = re.compile(r"(?i)(example|exemplo|sample|template|modelo)")
 CONVENCIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+")
 
 
 def arquivos(raiz):
+    """Percorre a pasta e devolve todos os arquivos, pulando as pastas de ``IGNORAR``.
+
+    Args:
+        raiz: Pasta do repositório.
+
+    Yields:
+        Caminho de cada arquivo encontrado.
+    """
     for pasta, subpastas, nomes in os.walk(raiz):
         subpastas[:] = [s for s in subpastas if s not in IGNORAR]
         for n in nomes:
@@ -37,6 +61,15 @@ def arquivos(raiz):
 
 
 def ler(caminho):
+    """Lê um arquivo de texto sem quebrar em arquivos grandes ou binários.
+
+    Args:
+        caminho: Arquivo a ler.
+
+    Returns:
+        O conteúdo como texto, ou ``""`` se o arquivo passar de ``MAX_BYTES``,
+        for binário ou não puder ser aberto.
+    """
     try:
         if caminho.stat().st_size > MAX_BYTES:
             return ""
@@ -49,17 +82,35 @@ def ler(caminho):
 
 
 def api(caminho, token):
+    """Faz uma consulta GET na API do GitHub.
+
+    Args:
+        caminho: Parte da URL depois de ``https://api.github.com/``.
+        token: Token de acesso; vazio faz a consulta sem autenticação.
+
+    Returns:
+        A resposta já convertida de JSON, ou ``None`` se a consulta falhar.
+    """
     req = urllib.request.Request(f"https://api.github.com/{caminho}",
                                  headers={"Accept": "application/vnd.github+json",
                                           **({"Authorization": f"Bearer {token}"} if token else {})})
     try:
         with urllib.request.urlopen(req, timeout=20) as r:
             return json.load(r)
-    except Exception:
+    except (OSError, ValueError):
         return None
 
 
 def achar(raiz, nomes):
+    """Procura na raiz um arquivo cujo nome, em minúsculas, esteja em ``nomes``.
+
+    Args:
+        raiz: Pasta do repositório.
+        nomes: Nomes aceitos, em minúsculas (ex.: ``{"readme.md", "readme"}``).
+
+    Returns:
+        O caminho do primeiro arquivo encontrado, ou ``None``.
+    """
     for n in os.listdir(raiz):
         if n.lower() in nomes:
             return raiz / n
@@ -67,6 +118,22 @@ def achar(raiz, nomes):
 
 
 def herdado(raiz, nomes, pastas, dono, token):
+    """Confere se um arquivo existe no repositório ou vem do ``.github`` da organização.
+
+    Arquivos como CONTRIBUTING e CODE_OF_CONDUCT valem para todos os repositórios
+    quando estão no repositório ``.github`` da organização, então não precisam ser
+    copiados para cada projeto.
+
+    Args:
+        raiz: Pasta do repositório.
+        nomes: Nomes aceitos, em minúsculas.
+        pastas: Subpastas onde procurar (``""`` é a raiz).
+        dono: Organização dona do repositório; vazio pula a consulta à API.
+        token: Token de acesso à API.
+
+    Returns:
+        Par ``(encontrado, origem)``, em que origem diz de onde veio o arquivo.
+    """
     for p in pastas:
         base = raiz / p if p else raiz
         if base.is_dir() and any(n.lower() in nomes for n in os.listdir(base)):
@@ -80,10 +147,20 @@ def herdado(raiz, nomes, pastas, dono, token):
 
 
 def commits_no_padrao(raiz, quantidade=20):
+    """Conta quantos dos últimos commits seguem o padrão ``tipo: o que mudou``.
+
+    Args:
+        raiz: Pasta do repositório (precisa ter o histórico do git).
+        quantidade: Quantos commits olhar, do mais novo para o mais antigo.
+
+    Returns:
+        Par ``(no_padrao, total)``, ou ``None`` se não houver histórico.
+    """
     try:
         saida = subprocess.run(["git", "-C", str(raiz), "log", f"-{quantidade}", "--no-merges", "--format=%s"],
-                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout
-    except Exception:
+                               check=False, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                               timeout=30).stdout
+    except (OSError, subprocess.SubprocessError):
         return None
     linhas = [ln for ln in saida.splitlines() if ln.strip()]
     if not linhas:
@@ -91,49 +168,103 @@ def commits_no_padrao(raiz, quantidade=20):
     return sum(1 for ln in linhas if CONVENCIONAL.match(ln)), len(linhas)
 
 
-def avaliar(raiz, repo, token):
-    raiz = Path(raiz).resolve()
-    dono = repo.split("/")[0] if repo else ""
-    meta = api(f"repos/{repo}", token) if repo else None
-    itens = []
+def novo_item(num, titulo, nivel, ok, detalhe, dica):
+    """Monta o registro de um item do checklist.
 
-    def item(num, titulo, nivel, ok, detalhe, dica):
-        itens.append({"num": num, "titulo": titulo, "nivel": nivel, "ok": ok, "detalhe": detalhe, "dica": dica})
+    Args:
+        num: Número do item no CHECKLIST.md (ex.: ``"5a"``).
+        titulo: Texto curto que aparece na tabela.
+        nivel: ``"obrigatório"``, ``"recomendado"`` ou ``"herdado"``.
+        ok: ``True`` atendido, ``False`` não atendido, ``None`` não verificável.
+        detalhe: O que foi encontrado (aparece na coluna Detalhe).
+        dica: Como resolver, em uma frase, para quem não é da área de software.
 
+    Returns:
+        Dicionário com os campos acima.
+    """
+    return {"num": num, "titulo": titulo, "nivel": nivel, "ok": ok, "detalhe": detalhe, "dica": dica}
+
+
+def itens_readme(raiz):
+    """Avalia os itens 1, 2, 3 e 13, que dependem do README.
+
+    Args:
+        raiz: Pasta do repositório.
+
+    Returns:
+        Lista de itens.
+    """
     readme = achar(raiz, {"readme.md", "readme.rst", "readme.txt", "readme"})
     texto = ler(readme) if readme else ""
+    # Títulos, imagens, selos e HTML não contam como texto explicativo.
     corpo = re.sub(r"(?m)^#.*$", "", texto)
     corpo = re.sub(r"!\[[^\]]*\]\([^)]*\)|<[^>]+>|\[!\[.*", "", corpo)
     palavras = len(re.findall(r"\w{3,}", corpo))
-    item("1", "README explica o que é o projeto", "obrigatório", bool(readme) and palavras >= 40,
-         f"{palavras} palavras de texto" if readme else "sem README",
-         "Crie o README.md a partir do modelo do LARA e escreva 2 ou 3 frases sobre o que o projeto faz e para quê.")
-    tem_instalar, tem_rodar = bool(INSTALAR.search(texto)), bool(RODAR.search(texto))
-    item("2", "README tem como instalar e como rodar", "obrigatório", tem_instalar and tem_rodar,
-         ", ".join(x for x, y in (("falta 'Como instalar'", not tem_instalar), ("falta 'Como rodar'", not tem_rodar)) if y) or "seções encontradas",
-         "Acrescente ao README as seções '## Como instalar' e '## Como rodar', com os comandos.")
-    item("3", "README descreve a estrutura de pastas", "recomendado", bool(ESTRUTURA.search(texto)), "",
-         "Acrescente '## Estrutura' com uma linha por pasta principal.")
+    faltas = [nome for nome, padrao in (("falta 'Como instalar'", INSTALAR), ("falta 'Como rodar'", RODAR))
+              if not padrao.search(texto)]
+    docs_hw = bool(HARDWARE.search(texto)) or any((raiz / d).is_dir() for d in ("docs", "doc", "documentacao"))
+    return [
+        novo_item("1", "README explica o que é o projeto", "obrigatório", bool(readme) and palavras >= 40,
+                  f"{palavras} palavras de texto" if readme else "sem README",
+                  "Crie o README.md a partir do modelo do LARA e escreva 2 ou 3 frases sobre o que o projeto "
+                  "faz e para quê."),
+        novo_item("2", "README tem como instalar e como rodar", "obrigatório", not faltas,
+                  ", ".join(faltas) or "seções encontradas",
+                  "Acrescente ao README as seções '## Como instalar' e '## Como rodar', com os comandos."),
+        novo_item("3", "README descreve a estrutura de pastas", "recomendado", bool(ESTRUTURA.search(texto)), "",
+                  "Acrescente '## Estrutura' com uma linha por pasta principal."),
+        novo_item("13", "Hardware e interfaces documentados", "recomendado", docs_hw, "",
+                  "Acrescente '## Hardware e interfaces' (pinagem, portas, tópicos ROS) no README ou crie a "
+                  "pasta docs/."),
+    ]
 
+
+def itens_repositorio(raiz, meta):
+    """Avalia os itens 4, 5a, 5b, 6 e 12: licença, descrição, topics, .gitignore e verificação automática.
+
+    Args:
+        raiz: Pasta do repositório.
+        meta: Dados do repositório na API do GitHub, ou ``None`` se não foi possível consultar.
+
+    Returns:
+        Lista de itens.
+    """
     licenca = achar(raiz, {"license", "license.md", "license.txt", "licence", "copying", "licenca", "licença"})
-    item("4", "Licença", "obrigatório", bool(licenca) or bool(meta and meta.get("license")),
-         licenca.name if licenca else "",
-         "No GitHub: Add file → Create new file → nome LICENSE → Choose a license template (veja a licença sugerida na política do LARA).")
-
     descricao = (meta or {}).get("description") or ""
     topics = (meta or {}).get("topics") or []
-    item("5a", "Descrição do repositório", "obrigatório", bool(descricao.strip()) if meta else None,
-         descricao[:60] if descricao else ("não consultado" if not meta else "vazia"),
-         "Na página do repositório, clique na engrenagem ao lado de 'About' e escreva uma frase.")
-    item("5b", "Topics do repositório", "recomendado", (len(topics) > 0) if meta else None,
-         ", ".join(topics[:6]) if topics else "",
-         "Mesmo lugar do 'About': acrescente topics como python, ros2, imu, robotica.")
+    fluxos = raiz / ".github" / "workflows"
+    return [
+        novo_item("4", "Licença", "obrigatório", bool(licenca) or bool(meta and meta.get("license")),
+                  licenca.name if licenca else "",
+                  "No GitHub: Add file → Create new file → nome LICENSE → Choose a license template (veja a "
+                  "licença sugerida na política do LARA)."),
+        novo_item("5a", "Descrição do repositório", "obrigatório", bool(descricao.strip()) if meta else None,
+                  descricao[:60] if descricao else ("não consultado" if not meta else "vazia"),
+                  "Na página do repositório, clique na engrenagem ao lado de 'About' e escreva uma frase."),
+        novo_item("5b", "Topics do repositório", "recomendado", (len(topics) > 0) if meta else None,
+                  ", ".join(topics[:6]) if topics else "",
+                  "Mesmo lugar do 'About': acrescente topics como python, ros2, imu, robotica."),
+        novo_item("6", ".gitignore", "obrigatório", (raiz / ".gitignore").is_file(), "",
+                  "Copie o .gitignore do repositório modelo do LARA (Python, C/C++ e ROS 2)."),
+        novo_item("12", "Verificação automática ligada", "obrigatório",
+                  fluxos.is_dir() and any(fluxos.glob("*.y*ml")), "",
+                  "Aba Actions → New workflow → 'Qualidade LARA' → Configure → Commit."),
+    ]
 
-    item("6", ".gitignore", "obrigatório", (raiz / ".gitignore").is_file(), "",
-         "Copie o .gitignore do repositório modelo do LARA (Python, C/C++ e ROS 2).")
 
-    achados = []
-    configs_reais, configs_exemplo = [], []
+def itens_seguranca(raiz):
+    """Avalia os itens 7 (segredos no código) e 8 (exemplo de configuração).
+
+    Arquivos de exemplo e de teste não são procurados, porque costumam ter valores
+    falsos de propósito.
+
+    Args:
+        raiz: Pasta do repositório.
+
+    Returns:
+        Lista de itens.
+    """
+    achados, configs_reais, configs_exemplo = [], [], []
     for arq in arquivos(raiz):
         rel = arq.relative_to(raiz).as_posix()
         if CONFIG_REAL.match(arq.name):
@@ -144,48 +275,92 @@ def avaliar(raiz, repo, token):
             continue
         conteudo = ler(arq)
         for nome, padrao in SEGREDOS:
-            m = padrao.search(conteudo)
-            if m:
-                linha = conteudo[:m.start()].count("\n") + 1
-                achados.append(f"{nome} em {rel}:{linha}")
+            achado = padrao.search(conteudo)
+            if achado:
+                achados.append(f"{nome} em {rel}:{conteudo[:achado.start()].count(chr(10)) + 1}")
                 break
-    item("7", "Nenhum segredo no código", "obrigatório", not achados, "; ".join(achados[:5]),
-         "Troque a senha ou token já publicado, mova o valor para uma variável de ambiente e deixe só um arquivo de exemplo.")
-
     if configs_reais and not configs_exemplo:
         ok8, det8 = False, "configuração real sem exemplo: " + ", ".join(configs_reais[:3])
-    elif configs_exemplo:
-        ok8, det8 = True, ", ".join(configs_exemplo[:3])
     else:
-        ok8, det8 = True, "o projeto não usa arquivo de configuração local"
-    item("8", "Exemplo de configuração", "recomendado", ok8, det8,
-         "Crie uma cópia do arquivo de configuração com valores de exemplo (ex.: config.example.yaml) e ignore o real no .gitignore.")
+        ok8, det8 = True, ", ".join(configs_exemplo[:3]) or "o projeto não usa arquivo de configuração local"
+    return [
+        novo_item("7", "Nenhum segredo no código", "obrigatório", not achados, "; ".join(achados[:5]),
+                  "Troque a senha ou token já publicado, mova o valor para uma variável de ambiente e deixe "
+                  "só um arquivo de exemplo."),
+        novo_item("8", "Exemplo de configuração", "recomendado", ok8, det8,
+                  "Crie uma cópia do arquivo de configuração com valores de exemplo (ex.: config.example.yaml) "
+                  "e ignore o real no .gitignore."),
+    ]
 
+
+def itens_herdados(raiz, dono, token):
+    """Avalia os itens 9, 10 e 11, que podem vir do repositório ``.github`` da organização.
+
+    Args:
+        raiz: Pasta do repositório.
+        dono: Organização dona do repositório.
+        token: Token de acesso à API.
+
+    Returns:
+        Lista de itens.
+    """
+    itens = []
     for num, titulo, nomes, pastas in (
             ("9", "Guia de contribuição", {"contributing.md"}, ["", ".github", "docs"]),
             ("10", "Código de conduta", {"code_of_conduct.md"}, ["", ".github", "docs"]),
-            ("11", "Modelos de issue e pull request", {"pull_request_template.md", "issue_template"}, [".github", ""])):
+            ("11", "Modelos de issue e pull request", {"pull_request_template.md", "issue_template"},
+             [".github", ""])):
         ok, origem = herdado(raiz, nomes, pastas, dono, token)
-        item(num, titulo, "herdado", ok, origem, "A organização ainda não fornece este arquivo; avise o responsável pelo repositório .github.")
+        itens.append(novo_item(num, titulo, "herdado", ok, origem,
+                               "A organização ainda não fornece este arquivo; avise o responsável pelo "
+                               "repositório .github."))
+    return itens
 
-    fluxos = raiz / ".github" / "workflows"
-    item("12", "Verificação automática ligada", "obrigatório",
-         fluxos.is_dir() and any(fluxos.glob("*.y*ml")), "",
-         "Aba Actions → New workflow → 'Qualidade LARA' → Configure → Commit.")
-    docs_hw = bool(HARDWARE.search(texto)) or any((raiz / d).is_dir() for d in ("docs", "doc", "documentacao"))
-    item("13", "Hardware e interfaces documentados", "recomendado", docs_hw, "",
-         "Acrescente '## Hardware e interfaces' (pinagem, portas, tópicos ROS) no README ou crie a pasta docs/.")
 
-    commits = commits_no_padrao(raiz)
-    return itens, commits
+def avaliar(raiz, repo, token):
+    """Avalia todos os itens do checklist.
+
+    Args:
+        raiz: Pasta do repositório.
+        repo: Nome completo no GitHub (``dono/nome``); vazio avalia só os arquivos.
+        token: Token de acesso à API.
+
+    Returns:
+        Par ``(itens, commits)``: a lista de itens em ordem de número e o
+        resultado de ``commits_no_padrao``.
+    """
+    raiz = Path(raiz).resolve()
+    meta = api(f"repos/{repo}", token) if repo else None
+    itens = (itens_readme(raiz) + itens_repositorio(raiz, meta) + itens_seguranca(raiz)
+             + itens_herdados(raiz, repo.split("/")[0] if repo else "", token))
+    itens.sort(key=lambda i: (int(re.match(r"\d+", i["num"]).group()), i["num"]))
+    return itens, commits_no_padrao(raiz)
 
 
 def nota(itens):
+    """Calcula a porcentagem de itens atendidos, sem contar os que não puderam ser verificados.
+
+    Args:
+        itens: Lista devolvida por ``avaliar``.
+
+    Returns:
+        Nota de 0 a 100.
+    """
     contados = [i for i in itens if i["ok"] is not None]
     return round(100 * sum(1 for i in contados if i["ok"]) / max(len(contados), 1))
 
 
 def resumo(itens, commits, repo):
+    """Monta o resumo em Markdown que aparece na página da execução.
+
+    Args:
+        itens: Lista devolvida por ``avaliar``.
+        commits: Resultado de ``commits_no_padrao``.
+        repo: Nome completo do repositório, usado no título.
+
+    Returns:
+        Par ``(texto, aprovado)``; aprovado é falso se faltar item obrigatório.
+    """
     simbolo = {True: "✅", False: "❌", None: "➖"}
     faltam = [i for i in itens if i["nivel"] == "obrigatório" and i["ok"] is False]
     avisos = [i for i in itens if i["nivel"] in ("recomendado", "herdado") and i["ok"] is False]
@@ -209,12 +384,15 @@ def resumo(itens, commits, repo):
 
 
 def main():
+    """Lê os argumentos, avalia o repositório, mostra o resumo e define o código de saída."""
     p = argparse.ArgumentParser(description="Confere um repositório contra o checklist do LARA.")
     p.add_argument("pasta", nargs="?", default=".")
     p.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY", ""))
     p.add_argument("--json", help="grava o resultado em JSON neste caminho")
     p.add_argument("--nao-bloquear", action="store_true", help="sempre sai com código 0")
     a = p.parse_args()
+    # O console do Windows não usa UTF-8 por padrão e quebraria ao mostrar ✅ e ❌.
+    sys.stdout.reconfigure(encoding="utf-8")
     token = os.environ.get("GITHUB_TOKEN", "")
     itens, commits = avaliar(a.pasta, a.repo, token)
     texto, aprovado = resumo(itens, commits, a.repo)

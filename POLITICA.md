@@ -33,6 +33,7 @@ Por isso a política segue quatro princípios:
 | R8 | **Versões e registro de mudanças** (`CHANGELOG.md`) | Recomendado | Mostra o que funcionava em cada momento, por exemplo na data de uma defesa ou de um artigo | Modelo com `CHANGELOG.md` | *Releases* e *changelog* presentes |
 | R9 | **Verificação automática** ligada | Obrigatório nos novos | Confere as regras sem depender da memória de ninguém | *Workflow* pronto **Qualidade LARA** | Item 12; *CI-Tests* do Scorecard |
 | R10 | **Responsável e ciclo de vida**: ativo, concluído ou arquivado | Recomendado | Hoje não se sabe o que está vivo; projeto concluído deve ser arquivado, não abandonado | Campo "Responsável" no README; arquivamento anual | % de inativos arquivados |
+| R11 | **Código explicado**: cada arquivo e função com um comentário curto do que faz (docstring em Python, Doxygen em C/C++) | Recomendado | Quem continua o projeto não pode perguntar a quem saiu; hoje a mediana dos repositórios do LARA é de 6% das funções Python e 0% das C/C++ explicadas | Exemplos no guia de contribuição; modelo já comentado | % de arquivos e funções documentados (meta: 80%, o padrão da ferramenta *interrogate*) |
 
 ## O que acontece no dia a dia
 
@@ -55,7 +56,8 @@ Além do checklist, o laboratório acompanha indicadores públicos e reconhecido
 - **[OpenSSF Scorecard](https://scorecard.dev)** — nota de 0 a 10 para as práticas de cada repositório (revisão,
   proteção da *branch*, CI, licença, manutenção).
 - **Padrões de comunidade do GitHub** — presença dos arquivos de README, licença, contribuição e conduta.
-- **Qualidade do código** — Flake8 e pylint para Python, cppcheck para C/C++.
+- **Qualidade do código** — Flake8 e pylint para Python, cppcheck para C/C++, e a porcentagem de código
+  explicado (R11).
 
 ## Revisão
 

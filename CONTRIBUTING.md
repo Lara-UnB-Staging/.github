@@ -33,6 +33,47 @@ Quando o projeto chega a um ponto importante (uma defesa, um artigo, um experime
 (`v1.0.0`) e anote no `CHANGELOG.md` o que mudou. Assim qualquer pessoa consegue voltar exatamente àquela versão.
 Padrões: [SemVer](https://semver.org/lang/pt-BR/) e [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/).
 
+## Como comentar o código
+
+Quem vai continuar o seu projeto não vai poder perguntar a você. Por isso, **todo arquivo e toda função levam uma
+explicação curta**, escrita para alguém que nunca viu o projeto.
+
+**Python** — *docstring* logo abaixo do `def`, no estilo Google ([PEP 257](https://peps.python.org/pep-0257/);
+[Google Python Style Guide, 3.8](https://google.github.io/styleguide/pyguide.html#38-comments-and-docstrings)):
+
+```python
+def ler_angulo(porta, eixo="x"):
+    """Lê o ângulo de um eixo da IMU.
+
+    Args:
+        porta: Porta serial já aberta.
+        eixo: "x", "y" ou "z".
+
+    Returns:
+        Ângulo em graus, de -180 a 180.
+    """
+```
+
+**C/C++ (firmware)** — comentário [Doxygen](https://www.doxygen.nl/manual/docblocks.html) acima de cada função:
+
+```cpp
+/**
+ * @brief Lê o ângulo de um eixo da IMU.
+ * @param eixo 0 = x, 1 = y, 2 = z.
+ * @return Ângulo em graus, de -180 a 180.
+ */
+float lerAngulo(int eixo);
+```
+
+**Comentário no meio do código** só para dizer **por quê** — uma decisão, um limite do hardware, um valor tirado do
+*datasheet*. Não repita o que o código já diz:
+
+```python
+time.sleep(0.01)  # o sensor envia a 100 Hz; esperar menos só gasta CPU
+```
+
+A verificação automática mostra a porcentagem de arquivos e funções explicados. A meta do LARA é **80% ou mais**.
+
 ## Verificação automática
 
 No seu repositório: aba **Actions** → **New workflow** → procure **Qualidade LARA** → **Configure** → **Commit**.
