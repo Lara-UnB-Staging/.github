@@ -83,7 +83,8 @@ um resumo em português na própria página da execução. Só bloqueia o que é
 
 ## Usando IA para documentar
 
-Pode usar. Revise sempre o que a IA escreveu: o que vai para o repositório é responsabilidade de quem faz o *commit*.
+Pode usar — e há [prompts prontos e testados](https://github.com/Lara-UnB-Staging/.github/blob/main/prompts/README.md) para escrever o README e explicar o código.
+Revise sempre o que a IA escreveu: o que vai para o repositório é responsabilidade de quem faz o *commit*.
 Nunca cole senhas, tokens ou dados de pacientes no assistente.
 
 ## Dúvidas
