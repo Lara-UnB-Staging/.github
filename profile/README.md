@@ -1,0 +1,46 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Lara-UnB-Staging/.github/main/profile/banner.svg" alt="LARA — Laboratório de Automação e Robótica da UnB" width="100%">
+</p>
+
+<p align="center">
+  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/POLITICA.md"><img alt="Política dos repositórios" src="https://img.shields.io/badge/pol%C3%ADtica-dos%20reposit%C3%B3rios-0d4d3a?style=for-the-badge"></a>
+  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/CHECKLIST.md"><img alt="Checklist" src="https://img.shields.io/badge/checklist-14%20itens-0b2a4a?style=for-the-badge"></a>
+  <a href="https://github.com/Lara-UnB-Staging/.github/blob/main/CONTRIBUTING.md"><img alt="Como contribuir" src="https://img.shields.io/badge/como-contribuir-2b6cb0?style=for-the-badge"></a>
+</p>
+
+O **LARA** é um laboratório de pesquisa, desenvolvimento e inovação da Universidade de Brasília. Aqui ficam os
+códigos, tutoriais e trabalhos dos nossos projetos de robótica, automação, controle e engenharia de reabilitação.
+
+> Cada repositório deve permitir que **outra pessoa** — no semestre seguinte ou anos depois — entenda o projeto, rode e
+> continue o trabalho. As regras abaixo existem só para isso.
+
+## 🚀 Comece aqui
+
+| Eu quero… | Vá para |
+|---|---|
+| Criar um repositório novo já no padrão | [repositório modelo](https://github.com/Lara-UnB-Staging/modelo-repositorio) → **Use this template** |
+| Saber se o meu repositório está pronto | [checklist de 14 itens](https://github.com/Lara-UnB-Staging/.github/blob/main/CHECKLIST.md) |
+| Entender as regras e o porquê de cada uma | [política dos repositórios](https://github.com/Lara-UnB-Staging/.github/blob/main/POLITICA.md) |
+| Ligar a verificação automática no meu repositório | [como ativar a verificação](https://github.com/Lara-UnB-Staging/.github/blob/main/CONTRIBUTING.md#verificação-automática) |
+
+## 🏷️ Como nomeamos os repositórios
+
+Nome em minúsculas, palavras separadas por hífen, começando pelo tipo:
+
+| Prefixo | Para quê | Exemplo |
+|---|---|---|
+| `projeto-` | projeto de pesquisa ou produto | `projeto-exoesqueleto-joelho` |
+| `pacote-` | biblioteca, driver ou pacote ROS reutilizável | `pacote-imu-yostlab` |
+| `tutorial-` | guia passo a passo | `tutorial-kit-imu` |
+| `trabalho-` | código de TCC, dissertação ou tese | `trabalho-tcc-controle-fes` |
+| `artigo-` | código e dados de um artigo publicado | `artigo-icra-2026-marcha` |
+
+## 📚 Repositórios
+
+**0 repositórios** · 0 com mudanças no último ano · atualizado em 03/12/2026
+
+
+## 🤝 Participe
+
+Encontrou um problema ou tem uma ideia? Abra uma *issue* no repositório do projeto. Os modelos já perguntam o que
+precisamos saber. Para dúvidas gerais, fale com o responsável indicado no README do projeto.

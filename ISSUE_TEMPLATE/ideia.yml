@@ -1,0 +1,20 @@
+name: 💡 Ideia ou melhoria
+description: Sugira algo novo ou uma melhoria no projeto ou na documentação
+labels: ["ideia"]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Que problema isso resolve?
+    validations:
+      required: true
+  - type: textarea
+    id: proposta
+    attributes:
+      label: O que você sugere?
+    validations:
+      required: true
+  - type: textarea
+    id: contexto
+    attributes:
+      label: Algo mais? (links, artigos, prints)

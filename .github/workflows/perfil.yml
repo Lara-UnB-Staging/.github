@@ -1,0 +1,34 @@
+name: Atualizar a página da organização
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "modelos/perfil.md"
+      - "ferramentas/gerar_perfil.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  perfil:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.12"
+      - name: Gerar a tabela de repositórios
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python ferramentas/gerar_perfil.py ${{ github.repository_owner }}
+      - name: Gravar se mudou
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/README.md
+          git diff --cached --quiet || git commit -m "docs: atualiza a tabela de repositórios" && git push

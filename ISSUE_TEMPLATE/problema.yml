@@ -1,0 +1,38 @@
+name: 🐞 Algo não funciona
+description: O projeto não instala, não roda ou dá resultado errado
+labels: ["problema"]
+body:
+  - type: markdown
+    attributes:
+      value: Obrigado por avisar! Quanto mais detalhe, mais rápido alguém consegue ajudar.
+  - type: textarea
+    id: o-que-aconteceu
+    attributes:
+      label: O que aconteceu?
+      placeholder: "Ex.: ao rodar python main.py aparece 'porta COM3 não encontrada'"
+    validations:
+      required: true
+  - type: textarea
+    id: passos
+    attributes:
+      label: Passos para repetir
+      placeholder: |
+        1. Liguei o sensor na USB
+        2. Rodei ...
+        3. Apareceu ...
+    validations:
+      required: true
+  - type: textarea
+    id: esperado
+    attributes:
+      label: O que você esperava?
+  - type: input
+    id: ambiente
+    attributes:
+      label: Sistema e equipamento
+      placeholder: "Ex.: Windows 11, Python 3.12, IMU YostLab 3-Space"
+  - type: textarea
+    id: evidencia
+    attributes:
+      label: Mensagem de erro ou print
+      render: shell

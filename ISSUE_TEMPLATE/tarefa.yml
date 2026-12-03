@@ -1,0 +1,19 @@
+name: 📋 Tarefa
+description: Registre uma tarefa da equipe
+labels: ["tarefa"]
+body:
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: O que precisa ser feito?
+    validations:
+      required: true
+  - type: textarea
+    id: pronto
+    attributes:
+      label: Como saber que está pronto?
+      placeholder: "- [ ] README atualizado\n- [ ] testado no kit"
+  - type: input
+    id: prazo
+    attributes:
+      label: Prazo (se houver)

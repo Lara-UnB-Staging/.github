@@ -1,0 +1,6 @@
+{
+  "name": "Qualidade LARA",
+  "description": "Confere o checklist do LARA e a qualidade do código Python e C/C++, com um resumo em português.",
+  "iconName": "lara",
+  "categories": ["Python", "C", "C++"]
+}

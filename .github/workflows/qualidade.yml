@@ -1,0 +1,76 @@
+name: Qualidade LARA (reutilizável)
+
+on:
+  workflow_call:
+    inputs:
+      bloquear:
+        description: Reprovar quando faltar item obrigatório
+        type: boolean
+        default: true
+      python-version:
+        type: string
+        default: "3.12"
+
+permissions:
+  contents: read
+
+jobs:
+  checklist:
+    name: Checklist do LARA
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          fetch-depth: 30
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ github.repository_owner }}/.github
+          path: .lara-ferramentas
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Conferir o checklist
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NAO_BLOQUEAR: ${{ !inputs.bloquear && '--nao-bloquear' || '' }}
+        run: python .lara-ferramentas/ferramentas/checklist.py . --json checklist.json $NAO_BLOQUEAR
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: checklist
+          path: checklist.json
+          retention-days: 90
+
+  codigo:
+    name: Qualidade do código
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ github.repository_owner }}/.github
+          path: .lara-ferramentas
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ inputs.python-version }}
+      - name: Instalar as ferramentas
+        run: |
+          python -m pip install --quiet flake8 pylint
+          sudo apt-get install -y -qq cppcheck > /dev/null
+      - name: Medir
+        env:
+          NAO_BLOQUEAR: ${{ !inputs.bloquear && '--nao-bloquear' || '' }}
+        run: python .lara-ferramentas/ferramentas/qualidade_codigo.py . --json codigo.json $NAO_BLOQUEAR
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
+        with:
+          name: codigo
+          path: codigo.json
+          retention-days: 90

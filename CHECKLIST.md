@@ -1,0 +1,32 @@
+# ✅ Checklist de repositório do LARA
+
+Use esta lista antes de considerar um repositório pronto para uso, colaboração ou publicação. Cada item se responde
+com **sim** ou **não**.
+
+- **Obrigatório** — sem ele, outra pessoa não consegue usar o projeto. A verificação automática **não aprova** o
+  *pull request* enquanto faltar.
+- **Recomendado** — deixa o projeto melhor. A verificação **avisa**, mas não bloqueia.
+- 🤖 = conferido automaticamente pela [verificação do LARA](CONTRIBUTING.md#verificação-automática).
+
+| # | Pergunta | Nível | 🤖 | Como cumprir rápido |
+|---|---|---|---|---|
+| 1 | O `README.md` explica em poucas linhas **o que é** o projeto e o seu contexto no LARA? | Obrigatório | 🤖 | Comece pelo README do [repositório modelo](https://github.com/Lara-UnB-Staging/modelo-repositorio) |
+| 2 | Há **passos para instalar e rodar** do zero (dependências, comandos)? | Obrigatório | 🤖 | Seções "Como instalar" e "Como rodar" no README |
+| 3 | A **estrutura de pastas** está resumida no README? | Recomendado | 🤖 | Seção "Estrutura" com uma linha por pasta |
+| 4 | Há um arquivo **`LICENSE`** na raiz? | Obrigatório | 🤖 | No GitHub: *Add file → Create new file → LICENSE → Choose a license template* |
+| 5a | O repositório tem **descrição** curta? | Obrigatório | 🤖 | Engrenagem ⚙️ ao lado de *About* |
+| 5b | Tem **topics** (linguagem, hardware, área)? | Recomendado | 🤖 | Mesmo lugar: campo *Topics* |
+| 6 | Há um **`.gitignore`** adequado (builds, caches, ambientes virtuais)? | Obrigatório | 🤖 | Já vem no modelo para Python, C/C++ e ROS 2 |
+| 7 | **Nenhum segredo** (senha, token, chave privada) no código? | Obrigatório | 🤖 | Use variáveis de ambiente e um arquivo de exemplo (item 8) |
+| 8 | Se o projeto usa configuração local, há um **exemplo sem valores reais** (`.env.example`, `config.example.yaml`)? | Recomendado | 🤖 | Copie o arquivo real, troque os valores por exemplos |
+| 9 | Há **guia de contribuição**? | Herdado | 🤖 | Já vale para todos: [CONTRIBUTING.md](CONTRIBUTING.md) |
+| 10 | Há **código de conduta**? | Herdado | 🤖 | Já vale para todos: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
+| 11 | Há **modelos de *issue* e *pull request***? | Herdado | 🤖 | Já valem para todos (pasta `ISSUE_TEMPLATE` desta organização) |
+| 12 | Há **verificação automática** ligada? | Obrigatório | 🤖 | Aba *Actions* → *New workflow* → **Qualidade LARA** |
+| 13 | **Hardware, interfaces ou tópicos** (pinagem, protocolo, nós ROS) estão documentados? | Recomendado | 🤖 | Seção "Hardware e interfaces" no README ou em `docs/` |
+| 14 | A **branch principal** está limpa e estável (sem experimentos soltos)? | Recomendado | — | Trabalhe em *branches* e junte por *pull request* |
+
+**Itens "Herdado":** o LARA já fornece esses arquivos para todos os repositórios, pela pasta `.github` da organização.
+O repositório só precisa do seu se quiser algo diferente.
+
+Versão 1 — dezembro de 2026. Elaborada a partir da proposta da equipe do TCC de Engenharia de Software (UnB).

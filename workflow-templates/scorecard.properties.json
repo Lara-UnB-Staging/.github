@@ -1,0 +1,6 @@
+{
+  "name": "OpenSSF Scorecard",
+  "description": "Nota pública de 0 a 10 para as práticas do repositório (revisão, proteção da branch, CI, licença).",
+  "iconName": "lara",
+  "categories": ["Python", "C", "C++"]
+}
