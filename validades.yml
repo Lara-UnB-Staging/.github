@@ -1,0 +1,148 @@
+# Tudo o que o sistema de repositórios do LARA usa e que pode vencer, sair do ar ou mudar de regra.
+#
+# Um robô (.github/workflows/validades.yml) lê este arquivo todo mês e abre uma issue quando algum item
+# está vencido, vence em menos de 120 dias, passou da data de revisão ou teve a data mudada na fonte.
+# O passo a passo de manutenção está em MANUTENCAO.md.
+#
+# Campos de cada item:
+#   nome       o que é, em poucas palavras
+#   tipo       sistema (o que a verificação automática usa) ou laboratorio (o que os projetos do LARA usam)
+#   onde       arquivo ou lugar em que aparece
+#   vence      data em que perde o suporte (AAAA-MM-DD); deixe vazio se não houver data anunciada
+#   revisar    data da próxima conferência manual, para itens sem data de fim
+#   fonte      página oficial que confirma a data
+#   endoflife  produto/versão no endoflife.date, para o robô conferir se a data mudou (opcional)
+#   se_parar   o que acontece e o que fazer
+#   bloqueia   sim se, ao quebrar, impede alguém de juntar código; não se só some uma informação
+#   ciente_ate quando o laboratório decide conviver com um item vencido, a data até a qual ele não volta a ser cobrado
+
+- nome: Python 3.12
+  tipo: sistema
+  onde: ".github/workflows/qualidade.yml (python-version) e .github/workflows/perfil.yml"
+  vence: 2028-10-31
+  fonte: https://endoflife.date/python
+  endoflife: python/3.12
+  se_parar: "Trocar python-version para a versão mais nova com suporte e rodar o repositório sentinela (modelo-repositorio)."
+  bloqueia: sim
+
+- nome: Máquina do GitHub Actions (ubuntu-latest)
+  tipo: sistema
+  onde: "runs-on: ubuntu-latest em todos os workflows"
+  revisar: 2027-04-01
+  fonte: https://github.com/actions/runner-images
+  se_parar: "O GitHub troca a versão do Ubuntu sozinho. Se o cppcheck ou o Python mudarem de comportamento, o repositório sentinela falha no mês seguinte e mostra onde. Nunca fixar ubuntu-22.04: essa imagem sai do ar em 17/04/2027."
+  bloqueia: sim
+
+- nome: Ações do GitHub (checkout, setup-python, upload-artifact, codeql, scorecard)
+  tipo: sistema
+  onde: "linhas uses: dos workflows, fixadas por SHA com a versão ao lado"
+  revisar: 2027-06-01
+  fonte: https://docs.github.com/pt/code-security/dependabot/working-with-dependabot/keeping-your-actions-up-to-date-with-dependabot
+  se_parar: "O Dependabot abre um pull request por mês quando sai versão nova. Basta conferir se a verificação passou e juntar."
+  bloqueia: sim
+
+- nome: pylint, flake8 e cppcheck
+  tipo: sistema
+  onde: ".github/workflows/qualidade.yml (instalados na hora, sempre na versão mais nova)"
+  revisar: 2027-06-01
+  fonte: https://pypi.org/project/pylint/
+  se_parar: "São projetos abertos e antigos. Se uma versão nova passar a apontar coisas demais, fixar a versão no pip install. Só os erros que impedem o código de rodar (flake8 E9, F63, F7, F82) bloqueiam."
+  bloqueia: sim
+
+- nome: Qlty (manutenibilidade)
+  tipo: sistema
+  onde: "job qlty de .github/workflows/qualidade.yml, instalado de https://qlty.sh"
+  revisar: 2027-06-01
+  fonte: https://github.com/qltysh/qlty
+  se_parar: "É de uma empresa (licença Fair Source). Se sair do ar ou mudar a licença, o job falha sem bloquear nada, porque roda com continue-on-error. Trocar pelo lizard (código aberto, mede complexidade) ou apagar o job."
+  bloqueia: não
+
+- nome: OpenSSF Scorecard
+  tipo: sistema
+  onde: "workflow-templates/scorecard.yml e selo no README dos repositórios"
+  revisar: 2027-06-01
+  fonte: https://github.com/ossf/scorecard
+  se_parar: "Projeto da Linux Foundation. Se parar, o selo some do README e nada mais é afetado. Apagar o workflow e o selo."
+  bloqueia: não
+
+- nome: endoflife.date (fonte das datas deste arquivo)
+  tipo: sistema
+  onde: "ferramentas/validades.py consulta a API para conferir as datas"
+  revisar: 2027-06-01
+  fonte: https://endoflife.date/docs/api
+  se_parar: "Projeto comunitário. Se sair do ar, o robô avisa que não conseguiu conferir e continua usando as datas escritas aqui."
+  bloqueia: não
+
+- nome: Material for MkDocs (site de documentação)
+  tipo: sistema
+  onde: "protótipo do site do LARA (mkdocs.yml)"
+  vence: 2027-05-05
+  fonte: https://pypi.org/project/mkdocs-material/
+  se_parar: "Os autores anunciaram o fim do projeto em 05/05/2027 e criaram o Zensical como sucessor. Escolher a ferramenta do site antes de publicar. O conteúdo é Markdown, então ele passa para qualquer ferramenta."
+  bloqueia: não
+
+- nome: Plano gratuito do GitHub para organizações
+  tipo: sistema
+  onde: "organização lara-unb (plano free, verificado em 03/12/2026)"
+  revisar: 2027-06-01
+  fonte: https://docs.github.com/pt/get-started/learning-about-github/githubs-plans
+  se_parar: "No plano gratuito, repositórios públicos têm Actions e regras de proteção sem custo. Se as regras mudarem, pedir o GitHub Team gratuito pelo GitHub Education (professor da UnB). Os repositórios são git e podem ser levados para outro serviço com o histórico inteiro."
+  bloqueia: sim
+
+- nome: Donos da organização
+  tipo: sistema
+  onde: "Settings > People da organização lara-unb"
+  revisar: 2027-03-01
+  fonte: https://docs.github.com/pt/organizations/managing-peoples-access-to-your-organization-with-roles/roles-in-an-organization
+  se_parar: "No fim de cada semestre, conferir se há pelo menos dois donos e se um deles é professor do laboratório. Aluno que se formou deixa de ser dono no mesmo dia em que sai."
+  bloqueia: sim
+
+- nome: Senhas e tokens da automação
+  tipo: sistema
+  onde: "secrets dos repositórios e da organização"
+  revisar: 2027-03-01
+  fonte: https://docs.github.com/pt/actions/security-for-github-actions/security-guides/automatic-token-authentication
+  se_parar: "Hoje nenhum workflow usa senha nem token pessoal: todos usam o GITHUB_TOKEN, que o GitHub cria e apaga sozinho a cada execução. Se alguém criar um token pessoal, registrar aqui um item com a data de expiração dele."
+  bloqueia: sim
+
+- nome: Prompts de documentação testados
+  tipo: sistema
+  onde: "prompts/ (testados com Claude Haiku em 03/12/2026)"
+  revisar: 2027-06-03
+  fonte: https://github.com/Lara-UnB-Staging/.github/tree/main/prompts
+  se_parar: "Modelos de IA são trocados e aposentados. A cada semestre, rodar de novo os testes dos prompts com o modelo que os alunos estiverem usando e atualizar a seção Testes."
+  bloqueia: não
+
+- nome: ROS 1 Noetic (última versão do ROS 1)
+  tipo: laboratorio
+  onde: "28 dos 81 repositórios do LARA usam ROS 1 (levantamento de 03/12/2026)"
+  vence: 2025-05-31
+  fonte: https://www.ros.org/reps/rep-2000.html
+  se_parar: "Já perdeu o suporte. Projeto ativo: migrar para ROS 2. Projeto concluído: registrar no README o ambiente em que funciona (Ubuntu 20.04 + Noetic) e, se possível, um Dockerfile que recria esse ambiente; depois arquivar."
+  bloqueia: não
+
+- nome: ROS 2 Humble
+  tipo: laboratorio
+  onde: "repositórios em ROS 2 que usam Ubuntu 22.04"
+  vence: 2027-05-31
+  fonte: https://endoflife.date/ros-2
+  endoflife: ros-2/humble
+  se_parar: "Migrar para ROS 2 Jazzy (suporte até 31/05/2029) ou registrar o ambiente no README, como no ROS 1."
+  bloqueia: não
+
+- nome: Python 2
+  tipo: laboratorio
+  onde: "16 dos 81 repositórios do LARA ainda têm código em Python 2 (levantamento de 03/12/2026)"
+  vence: 2020-01-01
+  fonte: https://www.python.org/doc/sunset-python-2/
+  se_parar: "Já perdeu o suporte. Projeto ativo: converter para Python 3. Projeto concluído: registrar o ambiente no README e arquivar."
+  bloqueia: não
+
+- nome: Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble)
+  tipo: laboratorio
+  onde: "projetos em Ubuntu 22.04"
+  vence: 2026-10-01
+  fonte: https://endoflife.date/python
+  endoflife: python/3.10
+  se_parar: "Já perdeu o suporte. Vai junto com a migração para Ubuntu 24.04 e ROS 2 Jazzy, que usam Python 3.12."
+  bloqueia: não

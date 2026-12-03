@@ -28,7 +28,7 @@ Por isso a política segue quatro princípios:
 | R3 | **Descrição** e *topics* | Descrição obrigatória | Repositório sem descrição não é encontrado | Verificação automática | Item 5 |
 | R4 | **Nome** em minúsculas, com hífen e prefixo por tipo | Recomendado em repositórios antigos; obrigatório nos novos | Hoje os nomes seguem quatro estilos diferentes e o tipo do repositório não aparece | Tabela de prefixos na página da organização | % de nomes no padrão |
 | R5 | **Nada de segredos** e `.gitignore` adequado | Obrigatório | Senha publicada é senha vazada; arquivos de build poluem o histórico | Modelo com `.gitignore`; verificação automática | Itens 6 e 7 |
-| R6 | **Mudanças por *pull request*** na *branch* principal | Recomendado | Uma segunda pessoa olhando evita erro e espalha o conhecimento | Proteção da *branch* nos repositórios ativos; modelo de PR | *Code-Review* e *Branch-Protection* do Scorecard |
+| R6 | **Mudanças por *pull request*** na *branch* principal | Recomendado | Uma segunda pessoa olhando evita erro e espalha o conhecimento | Proteção básica em todos (ninguém apaga nem reescreve a `main`); *pull request* obrigatório nos repositórios de equipe (`MANUTENCAO.md`); modelo de PR | *Code-Review* e *Branch-Protection* do Scorecard |
 | R7 | **Mensagens de *commit*** claras, no padrão `tipo: o que mudou` | Recomendado | O histórico vira o diário do projeto | Exemplos no guia de contribuição | % de *commits* no padrão |
 | R8 | **Versões e registro de mudanças** (`CHANGELOG.md`) | Recomendado | Mostra o que funcionava em cada momento, por exemplo na data de uma defesa ou de um artigo | Modelo com `CHANGELOG.md` | *Releases* e *changelog* presentes |
 | R9 | **Verificação automática** ligada | Obrigatório nos novos | Confere as regras sem depender da memória de ninguém | *Workflow* pronto **Qualidade LARA** | Item 12; *CI-Tests* do Scorecard |
@@ -58,6 +58,11 @@ Além do checklist, o laboratório acompanha indicadores públicos e reconhecido
 - **Padrões de comunidade do GitHub** — presença dos arquivos de README, licença, contribuição e conduta.
 - **Qualidade do código** — Flake8 e pylint para Python, cppcheck para C/C++, e a porcentagem de código
   explicado (R11).
+
+## Manutenção
+
+O que o sistema usa e pode vencer está em `validades.yml`, com data, fonte e plano B. Um robô confere essa lista todo
+mês e abre uma *issue* quando algo pede ação. O passo a passo está em [MANUTENCAO.md](MANUTENCAO.md).
 
 ## Revisão
 

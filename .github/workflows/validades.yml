@@ -1,0 +1,63 @@
+name: Conferir validades
+
+# Todo dia 1º, confere o validades.yml e o repositório sentinela e mantém uma única issue aberta com o que pede
+# ação. Quando não há nada pendente, a issue é fechada com um comentário. O relatório do mês fica gravado em
+# relatorios/validades.md: o histórico do git vira o registro das conferências, e o commit mensal conta como
+# atividade, o que impede o GitHub de desligar os agendamentos deste repositório depois de 60 dias parado.
+
+on:
+  schedule:
+    - cron: "0 12 1 * *"
+  push:
+    branches: [main]
+    paths:
+      - "validades.yml"
+      - "ferramentas/validades.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  validades:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Conferir
+        id: conferir
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          python -m pip install --quiet pyyaml
+          mkdir -p relatorios
+          python ferramentas/validades.py validades.yml --relatorio relatorios/validades.md --sentinela "${{ github.repository_owner }}/modelo-repositorio:qualidade.yml" --protecao "${{ github.repository_owner }}"
+          cp relatorios/validades.md "$RUNNER_TEMP/relatorio.md"
+      - name: Gravar o relatório do mês
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add relatorios/validades.md
+          git diff --cached --quiet || { git commit -m "chore: registra a conferência de validades" && git push; }
+      - name: Abrir, atualizar ou fechar a issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PENDENTES: ${{ steps.conferir.outputs.pendentes }}
+        run: |
+          titulo="Validades: itens para renovar"
+          gh label create manutencao --color 007aa5 --description "Manutenção do sistema de repositórios" --force
+          numero=$(gh issue list --label manutencao --state open --search "in:title \"$titulo\"" --json number --jq '.[0].number')
+          if [ "$PENDENTES" != "0" ]; then
+            if [ -n "$numero" ]; then
+              gh issue edit "$numero" --body-file "$RUNNER_TEMP/relatorio.md"
+              gh issue comment "$numero" --body "Conferência de $(date +%d/%m/%Y): $PENDENTES item(ns) pedem ação. Lista atualizada acima."
+            else
+              gh issue create --title "$titulo" --label manutencao --body-file "$RUNNER_TEMP/relatorio.md"
+            fi
+          elif [ -n "$numero" ]; then
+            gh issue close "$numero" --comment "Conferência de $(date +%d/%m/%Y): nada pede ação."
+          fi
