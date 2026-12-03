@@ -74,7 +74,8 @@ def resumo(achados, metricas):
         linhas += ["", "Arquivos com mais apontamentos: "
                    + ", ".join(f"`{a}` ({q})" for a, q in Counter(a for _, a in achados).most_common(5))]
     if metricas.strip():
-        linhas += ["", "<details><summary>Métricas dos 10 arquivos mais complexos (linhas, funções, complexidade)</summary>", "",
+        linhas += ["", "<details><summary>Métricas dos 10 arquivos mais complexos "
+                   "(linhas, funções, complexidade)</summary>", "",
                    "```", metricas.strip(), "```", "", "</details>"]
     linhas += ["", "Para ver no seu computador: instale o Qlty (https://docs.qlty.sh/cli/quickstart) e rode "
                    "`qlty smells --all` na pasta do projeto."]

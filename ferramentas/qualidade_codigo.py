@@ -29,6 +29,7 @@ EXT_PY = (".py",)
 EXT_C = (".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".ino")
 FUNCAO_C = re.compile(r"^[A-Za-z_][\w:<>,\s\*&]*?[\s\*&]([A-Za-z_]\w*(?:::[A-Za-z_~]\w*)?)"
                       r"\s*\([^;{}]*\)\s*(const)?\s*\{?\s*$")
+DECLARACAO_C = re.compile(r"^[A-Za-z_][\w:<>,\s\*&]*?[\s\*&]([A-Za-z_]\w*)\s*\([^;{}]*\)\s*(const)?\s*;\s*$")
 NAO_FUNCAO_C = {"if", "for", "while", "switch", "return", "else", "do", "sizeof", "catch"}
 
 
@@ -132,11 +133,28 @@ def documentacao_python(lista):
     return documentados, total
 
 
-def documentacao_c(lista):
-    """Conta quantas funções C/C++ têm comentário Doxygen logo acima da definição.
+def tem_doxygen_acima(texto, i):
+    """Diz se a linha ``i`` tem um comentário Doxygen logo acima.
 
-    A detecção de funções é aproximada (por padrão de texto, sem compilar), o que
-    basta para acompanhar a evolução de um repositório ao longo do tempo.
+    Args:
+        texto: Linhas do arquivo.
+        i: Índice da linha da função.
+
+    Returns:
+        ``True`` se a linha anterior não vazia fecha um bloco ``/** ... */`` ou é ``///``.
+    """
+    anteriores = [ln.strip() for ln in texto[max(0, i - 30):i] if ln.strip()]
+    return bool(anteriores) and (anteriores[-1].startswith("///") or
+                                 (anteriores[-1].endswith("*/") and any(ln.startswith("/**") for ln in anteriores)))
+
+
+def documentacao_c(lista):
+    """Conta quantas funções C/C++ têm comentário Doxygen.
+
+    Vale o comentário acima da definição (``.c``/``.cpp``) ou acima da declaração no
+    cabeçalho (``.h``), que é onde o Doxygen recomenda documentar. A detecção é
+    aproximada (por padrão de texto, sem compilar), o que basta para acompanhar a
+    evolução de um repositório ao longo do tempo.
 
     Args:
         lista: Arquivos C/C++ encontrados.
@@ -144,22 +162,21 @@ def documentacao_c(lista):
     Returns:
         Par ``(documentadas, total)``.
     """
-    documentadas = total = 0
+    definicoes, documentadas_no_cabecalho = [], set()
     for arquivo in lista:
         try:
             texto = Path(arquivo).read_text(encoding="utf-8", errors="replace").splitlines()
         except OSError:
             continue
         for i, atual in enumerate(texto):
-            achado = FUNCAO_C.match(atual)
-            if not achado or achado.group(1).split("::")[-1] in NAO_FUNCAO_C:
-                continue
-            total += 1
-            anteriores = [ln.strip() for ln in texto[max(0, i - 30):i] if ln.strip()]
-            if anteriores and (anteriores[-1].startswith("///") or
-                               (anteriores[-1].endswith("*/") and any(ln.startswith("/**") for ln in anteriores))):
-                documentadas += 1
-    return documentadas, total
+            definicao = FUNCAO_C.match(atual)
+            declaracao = DECLARACAO_C.match(atual)
+            if definicao and definicao.group(1).split("::")[-1] not in NAO_FUNCAO_C:
+                definicoes.append((definicao.group(1), tem_doxygen_acima(texto, i)))
+            elif declaracao and tem_doxygen_acima(texto, i):
+                documentadas_no_cabecalho.add(declaracao.group(1))
+    documentadas = sum(1 for nome, acima in definicoes if acima or nome in documentadas_no_cabecalho)
+    return documentadas, len(definicoes)
 
 
 def porcentagem(par):
