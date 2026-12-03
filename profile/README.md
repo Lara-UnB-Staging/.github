@@ -41,7 +41,7 @@ Nome em minúsculas, palavras separadas por hífen, começando pelo tipo:
 
 | Repositório | O que é | Tipo | Qualidade | Última mudança |
 |---|---|---|---|---|
-| [exemplo-sensor](https://github.com/Lara-UnB-Staging/exemplo-sensor) | _sem descrição_ | — | — | 2026-12-03 |
+| [exemplo-sensor](https://github.com/Lara-UnB-Staging/exemplo-sensor) | Demonstração: leitura de sensor pela serial, corrigida para o padrão do LARA | — | [![Qualidade](https://github.com/Lara-UnB-Staging/exemplo-sensor/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/exemplo-sensor/actions/workflows/qualidade.yml) | 2026-12-03 |
 | [modelo-repositorio](https://github.com/Lara-UnB-Staging/modelo-repositorio) | Modelo para começar um projeto do LARA já no padrão: README, licença, .gitignore, CHANGELOG e verificação… | — | [![Qualidade](https://github.com/Lara-UnB-Staging/modelo-repositorio/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/modelo-repositorio/actions/workflows/qualidade.yml) | 2026-12-03 |
 
 ## 🤝 Participe
