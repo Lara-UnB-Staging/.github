@@ -4,7 +4,7 @@ on:
   workflow_call:
     inputs:
       ros-distro:
-        description: Distribuição do ROS em que o projeto é compilado e testado (ex.: noetic, humble, jazzy)
+        description: "Distribuição do ROS em que o projeto é compilado e testado, por exemplo noetic, humble ou jazzy"
         type: string
         required: true
 
