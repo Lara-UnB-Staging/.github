@@ -12,7 +12,12 @@ Este repositório é especial: o GitHub usa o que está aqui em **todos os repos
 | `workflow-templates/` | Verificações prontas que aparecem em *Actions → New workflow* de qualquer repositório |
 | `.github/workflows/qualidade.yml` | A verificação reutilizável (checklist + qualidade do código) |
 | `.github/workflows/perfil.yml` | Atualiza a tabela de repositórios toda segunda-feira |
+| `.github/workflows/validades.yml` | Confere todo dia 1º o que vence ou saiu do ar e abre uma *issue* de manutenção |
+| `.github/dependabot.yml` | Abre um *pull request* por mês quando sai versão nova de alguma ação usada |
 | `ferramentas/` | Os scripts usados pelas verificações; também rodam no computador |
+| `MANUTENCAO.md` | Como manter tudo funcionando: o que vence, o que roda sozinho, o que fazer quando algo sai do ar |
+| `validades.yml` | A lista de tudo o que o sistema usa e pode vencer, com a data, a fonte e o plano B |
+| `relatorios/validades.md` | O resultado da última conferência mensal (o histórico fica no git) |
 
 ## Rodar a verificação no seu computador
 
@@ -24,12 +29,5 @@ python ferramentas/qualidade_codigo.py caminho/do/projeto
 
 ## Versões das ações usadas
 
-As ações são fixadas pelo *hash* do *commit*, prática recomendada pelo OpenSSF Scorecard.
-
-| Ação | Versão |
-|---|---|
-| `actions/checkout` | v7.0.1 |
-| `actions/setup-python` | v7.1.0 |
-| `actions/upload-artifact` | v7.0.2 |
-| `ossf/scorecard-action` | v2.6.0 |
-| `github/codeql-action/upload-sarif` | v4 |
+As ações são fixadas pelo *hash* do *commit*, prática recomendada pelo OpenSSF Scorecard, com a versão escrita ao
+lado (`# v7.0.1`). O Dependabot atualiza as duas coisas juntas todo mês.

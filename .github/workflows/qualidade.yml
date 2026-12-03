@@ -20,16 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 30
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ github.repository_owner }}/.github
           path: .lara-ferramentas
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
       - name: Conferir o checklist
@@ -37,7 +37,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           NAO_BLOQUEAR: ${{ !inputs.bloquear && '--nao-bloquear' || '' }}
         run: python .lara-ferramentas/ferramentas/checklist.py . --json checklist.json $NAO_BLOQUEAR
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: checklist
@@ -49,15 +49,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ github.repository_owner }}/.github
           path: .lara-ferramentas
           persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
       - name: Instalar as ferramentas
@@ -68,7 +68,7 @@ jobs:
         env:
           NAO_BLOQUEAR: ${{ !inputs.bloquear && '--nao-bloquear' || '' }}
         run: python .lara-ferramentas/ferramentas/qualidade_codigo.py . --json codigo.json $NAO_BLOQUEAR
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: codigo
@@ -81,7 +81,7 @@ jobs:
     timeout-minutes: 15
     continue-on-error: true
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Instalar o Qlty
@@ -96,7 +96,7 @@ jobs:
           [ -f .qlty/qlty.toml ] || qlty init --no --skip-plugins > /dev/null 2>&1 || true
           qlty smells --all --sarif --no-snippets > "$RUNNER_TEMP/smells.sarif" || true
           qlty metrics --all --sort complexity --limit 10 --quiet > "$RUNNER_TEMP/metricas.txt" 2>&1 || true
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: ${{ github.repository_owner }}/.github
           path: .lara-ferramentas
@@ -105,8 +105,8 @@ jobs:
         run: |
           mkdir -p qlty-resultado
           cp "$RUNNER_TEMP/smells.sarif" "$RUNNER_TEMP/metricas.txt" qlty-resultado/
-          python3 .lara-ferramentas/ferramentas/qlty_resumo.py qlty-resultado/smells.sarif             --metricas qlty-resultado/metricas.txt --json qlty-resultado/qlty.json
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+          python3 .lara-ferramentas/ferramentas/qlty_resumo.py qlty-resultado/smells.sarif --metricas qlty-resultado/metricas.txt --json qlty-resultado/qlty.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: qlty

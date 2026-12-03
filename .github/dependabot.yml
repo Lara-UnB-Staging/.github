@@ -1,0 +1,13 @@
+# Abre um pull request por mês quando sai versão nova de alguma ação usada nos workflows.
+# Conferir se a verificação passou e juntar. Passo a passo em MANUTENCAO.md.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      acoes:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
