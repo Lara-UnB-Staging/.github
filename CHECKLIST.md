@@ -25,8 +25,16 @@ com **sim** ou **não**.
 | 12 | Há **verificação automática** ligada? | Obrigatório | 🤖 | Aba *Actions* → *New workflow* → **Qualidade LARA** |
 | 13 | **Hardware, interfaces ou tópicos** (pinagem, protocolo, nós ROS) estão documentados? | Recomendado | 🤖 | Seção "Hardware e interfaces" no README ou em `docs/` |
 | 14 | A **branch principal** está limpa e estável (sem experimentos soltos)? | Recomendado | — | Trabalhe em *branches* e junte por *pull request* |
+| 15 | O README diz em que **ambiente o projeto funciona** (sistema, ROS, Python, placa) e, se for versão sem suporte, **por quê**? | Obrigatório se usa ROS 1 ou Python 2; recomendado nos outros | 🤖 | Seção "Ambiente testado" do README modelo |
+| 16 | Há **demonstração**: foto, GIF, vídeo, gráfico ou saída real mostrando o projeto funcionando? | Recomendado | 🤖 | Seção "Demonstração" no README; imagens em `docs/midia/` |
+| 17 | Há **como citar** (`CITATION.cff`)? | Recomendado | 🤖 | Copie do modelo; o GitHub mostra o botão *Cite this repository* |
+
+**Código novo ou alterado:** além dos itens acima, a verificação confere cada mudança. Função, classe ou arquivo
+**novo ou mexido** sem explicação (docstring em Python, Doxygen em C/C++) e erro grave apontado pelo cppcheck **na
+linha nova** impedem de juntar. O código antigo que ninguém tocou só é medido: ninguém precisa documentar o projeto
+inteiro de uma vez para fazer uma correção.
 
 **Itens "Herdado":** o LARA já fornece esses arquivos para todos os repositórios, pela pasta `.github` da organização.
 O repositório só precisa do seu se quiser algo diferente.
 
-Versão 1 — dezembro de 2026. Elaborada a partir da proposta da equipe do TCC de Engenharia de Software (UnB).
+Versão 2 — dezembro de 2026. Elaborada a partir da proposta da equipe do TCC de Engenharia de Software (UnB).

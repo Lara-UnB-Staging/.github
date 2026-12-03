@@ -85,24 +85,34 @@ por repositório e precisa ser rodada de novo quando surgem repositórios novos.
 
 | Nível | Em quais repositórios | O que muda para o aluno |
 |---|---|---|
-| **Básico** | todos | nada no dia a dia: ele continua enviando direto para a `main`. Só não consegue apagar a `main` nem reescrever o histórico dela |
-| **Equipe** | os que têm o *topic* `lara-equipe` | mudança só entra por pull request, com uma aprovação e com a verificação automática passando |
+| **Mínimo** | o `.github` e os que ainda não ligaram a verificação | ninguém apaga a `main` nem reescreve o histórico dela |
+| **Básico** | todos os que têm a verificação Qualidade LARA | nada entra na `main` sem *pull request* e sem a verificação verde (README, licença, nada de segredo, código novo explicado e sem erro grave). **Não precisa de aprovação**: quem trabalha sozinho junta o próprio PR |
+| **Equipe** | os que têm o *topic* `lara-equipe` | o básico, mais uma aprovação de outra pessoa |
 
-O próprio `.github` fica no nível básico mesmo sendo compartilhado: os robôs da página da organização e do relatório
-de validades gravam direto na `main`, e o GitHub não permite liberar só esses robôs. Mudanças feitas por pessoas no
-`.github` devem passar por pull request, por combinado.
+O nível básico é o que garante que o repositório melhora a cada mudança: o que já existia não é cobrado, mas tudo o
+que entra passa pelos critérios. O robô mensal lista os repositórios em que o código ainda entra sem passar pela
+verificação.
+
+O próprio `.github` fica no nível mínimo: os robôs da página da organização e do relatório de validades gravam
+direto na `main`, e o GitHub não permite liberar só esses robôs. Mudanças feitas por pessoas no `.github` devem
+passar por pull request, por combinado.
 
 Os administradores da organização podem passar por cima da regra em emergência, por exemplo para apagar do
 histórico uma senha publicada por engano.
 
-**Por que o nível equipe não vale para todos:** em 03/12/2026, 11 dos 18 repositórios do LARA com mudanças nos
+**Por que a aprovação não vale para todos:** em 03/12/2026, 11 dos 18 repositórios do LARA com mudanças nos
 últimos dois anos tinham um autor só. Exigir aprovação de outra pessoa travaria esses alunos, que não têm a quem
 pedir. Quando um projeto passa a ter duas pessoas ou mais, acrescente o *topic* `lara-equipe` e rode a ferramenta.
 
 ## Validade dos projetos do laboratório
 
 Os projetos também envelhecem. Em 03/12/2026, 28 dos 81 repositórios do LARA usavam ROS 1, que perdeu o suporte em
-maio de 2025, e 16 tinham código em Python 2, sem suporte desde 2020. Projeto concluído não precisa ser migrado,
-mas precisa dizer **em que ambiente funcionava**. Por isso o README modelo tem a seção **Ambiente testado** (sistema
+maio de 2025, e 16 tinham código em Python 2, sem suporte desde 2020.
+
+**Usar ROS 1 ou Python 2 é permitido** quando o estudo exige (um driver, um equipamento ou um trabalho anterior que
+só existe nessa versão). O projeto legado segue as mesmas regras dos outros: documentação, código novo explicado,
+verificação automática e, se for ROS, o workflow **ROS LARA** com `ros-distro: noetic`. A diferença é que precisa
+dizer **em que ambiente funciona e por quê** (item 15 do checklist, obrigatório nesse caso). O repositório
+[`exemplo-ros1`](https://github.com/Lara-UnB-Staging/exemplo-ros1) mostra como fica. Por isso o README modelo tem a seção **Ambiente testado** (sistema
 operacional, versão do ROS, do Python e data do último teste). Com ela, quem pegar o projeto daqui a cinco anos sabe
 o que instalar, ou monta um contêiner com aquele ambiente.

@@ -118,8 +118,9 @@
   onde: "28 dos 81 repositórios do LARA usam ROS 1 (levantamento de 03/12/2026)"
   vence: 2025-05-31
   fonte: https://www.ros.org/reps/rep-2000.html
-  se_parar: "Já perdeu o suporte. Projeto ativo: migrar para ROS 2. Projeto concluído: registrar no README o ambiente em que funciona (Ubuntu 20.04 + Noetic) e, se possível, um Dockerfile que recria esse ambiente; depois arquivar."
+  se_parar: "Já perdeu o suporte, mas continua permitido quando o estudo exige (decisão de 03/12/2026): o projeto declara a versão e o motivo na seção Ambiente testado do README (item 15 do checklist, obrigatório nesse caso) e passa pelas mesmas verificações, com o workflow ROS LARA em ros-distro noetic. Projeto novo sem motivo para ROS 1: começar em ROS 2. Exemplo: Lara-UnB-Staging/exemplo-ros1."
   bloqueia: não
+  ciente_ate: 2027-06-01
 
 - nome: ROS 2 Humble
   tipo: laboratório
@@ -135,7 +136,24 @@
   onde: "16 dos 81 repositórios do LARA ainda têm código em Python 2 (levantamento de 03/12/2026)"
   vence: 2020-01-01
   fonte: https://www.python.org/doc/sunset-python-2/
-  se_parar: "Já perdeu o suporte. Projeto ativo: converter para Python 3. Projeto concluído: registrar o ambiente no README e arquivar."
+  se_parar: "Já perdeu o suporte, mas continua permitido quando o estudo exige, com a versão e o motivo na seção Ambiente testado do README. A verificação confere os arquivos em Python 2 num contêiner Python 2.7 (item abaixo) e cobra a explicação do código novo do mesmo jeito."
+  bloqueia: não
+  ciente_ate: 2027-06-01
+
+- nome: Imagem Docker python:2.7-slim (conferência dos arquivos em Python 2)
+  tipo: sistema
+  onde: ferramentas/qualidade_codigo.py (IMAGEM_PYTHON2)
+  revisar: 2027-06-01
+  fonte: https://hub.docker.com/_/python
+  se_parar: "A imagem oficial não recebe atualização desde 2020 e pode sair do Docker Hub. Se sumir, os arquivos em Python 2 voltam a aparecer como erro de sintaxe; trocar IMAGEM_PYTHON2 por outra imagem com Python 2.7 (por exemplo, uma guardada no GitHub Container Registry do LARA)."
+  bloqueia: sim
+
+- nome: industrial_ci (compilação e testes de pacotes ROS)
+  tipo: sistema
+  onde: .github/workflows/ros.yml, fixado por SHA
+  revisar: 2027-06-01
+  fonte: https://github.com/ros-industrial/industrial_ci
+  se_parar: "Mantido pela comunidade ROS-Industrial (último envio em 01/06/2026). Se parar, os pacotes ROS 2 podem usar ros-tooling/action-ros-ci; para ROS 1, compilar com catkin_make num contêiner ros:noetic-ros-base. O workflow ROS LARA não é exigido na proteção, então a quebra não trava ninguém."
   bloqueia: não
 
 - nome: Python 3.10 (padrão do Ubuntu 22.04 e do ROS 2 Humble)

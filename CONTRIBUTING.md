@@ -11,7 +11,9 @@ Não precisa ser de software para seguir: são cinco passos.
 4. **Espere a verificação automática** ficar verde ✅. Se ficar vermelha ❌, a mensagem diz o que falta.
 5. **Peça para alguém olhar** (colega, orientador ou responsável pelo repositório) e junte na `main`.
 
-> Projeto só seu e pequeno? Tudo bem trabalhar direto na `main`, mas a verificação automática continua valendo.
+> **Trabalha sozinho no projeto?** Os passos são os mesmos, menos o 5: assim que a verificação ficar verde, você
+> mesmo clica em **Merge pull request**. A `main` não aceita envio direto, para que tudo o que chegue nela tenha
+> passado pela verificação. Editando pelo site do GitHub, ele já oferece criar a *branch* e o PR na hora de salvar.
 
 ## Mensagens de *commit*
 
@@ -72,14 +74,20 @@ float lerAngulo(int eixo);
 time.sleep(0.01)  # o sensor envia a 100 Hz; esperar menos só gasta CPU
 ```
 
-A verificação automática mostra a porcentagem de arquivos e funções explicados. A meta do LARA é **80% ou mais**.
+A verificação automática mostra a porcentagem de arquivos e funções explicados no projeto inteiro. A meta do LARA é
+**80% ou mais**. No que você **criou ou mexeu**, a explicação é obrigatória: o PR só fica verde quando cada função
+nova ou alterada tem a sua. O código antigo que você não tocou não é cobrado.
 
 ## Verificação automática
 
 No seu repositório: aba **Actions** → **New workflow** → procure **Qualidade LARA** → **Configure** → **Commit**.
 
 A cada *push* e a cada PR, ela confere o [checklist](CHECKLIST.md) e a qualidade do código (Python e C/C++) e mostra
-um resumo em português na própria página da execução. Só bloqueia o que é **obrigatório**.
+um resumo em português na própria página da execução. Cada problema que bloqueia aparece também **na linha do
+código**, na aba *Files changed* do PR. Só bloqueia o que é **obrigatório**.
+
+**Projeto ROS?** Ligue também o workflow **ROS LARA** e escolha a distribuição (`noetic`, `humble`, `jazzy`): ele
+compila o pacote e roda os testes num contêiner limpo, inclusive em ROS 1.
 
 ## Usando IA para documentar
 
