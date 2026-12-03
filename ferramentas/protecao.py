@@ -28,8 +28,6 @@ import urllib.request
 NOME_DA_REGRA = "Padrão LARA"
 TOPIC_EQUIPE = "lara-equipe"
 VERIFICACOES = ["lara / Checklist do LARA", "lara / Qualidade do código"]
-# Número fixo do aplicativo GitHub Actions; deixa os robôs do repositório .github gravarem na main.
-GITHUB_ACTIONS_APP = 15368
 
 
 def api(metodo, caminho, corpo=None):
@@ -116,8 +114,6 @@ def montar_regra(repositorio, nivel, com_verificacao):
                 "strict_required_status_checks_policy": False,
                 "required_status_checks": [{"context": nome} for nome in VERIFICACOES],
             }})
-        if repositorio == ".github":
-            liberados.append({"actor_id": GITHUB_ACTIONS_APP, "actor_type": "Integration", "bypass_mode": "always"})
     return {
         "name": NOME_DA_REGRA,
         "target": "branch",
@@ -129,7 +125,14 @@ def montar_regra(repositorio, nivel, com_verificacao):
 
 
 def nivel_de(repo):
-    """Escolhe o nível pelo topic do repositório."""
+    """Escolhe o nível pelo topic do repositório.
+
+    O repositório .github fica sempre no nível básico: os robôs que atualizam a página da organização e o
+    relatório de validades gravam direto na main, e o GitHub só aceita liberar o GitHub Actions de uma regra
+    quando ele está instalado como aplicativo na organização.
+    """
+    if repo["name"] == ".github":
+        return "básico"
     return "equipe" if TOPIC_EQUIPE in repo.get("topics", []) else "básico"
 
 
@@ -143,7 +146,9 @@ def aplicar(organizacao, repo, simular):
     nivel = nivel_de(repo)
     com_verificacao = nivel == "equipe" and tem_verificacao(organizacao, nome)
     regra = montar_regra(nome, nivel, com_verificacao)
-    extra = "" if nivel == "básico" or com_verificacao else " (sem exigir a verificação: o workflow Qualidade LARA não roda em pull request aqui)"
+    extra = ""
+    if nivel == "equipe" and not com_verificacao:
+        extra = " (sem exigir a verificação: o workflow Qualidade LARA não roda em pull request aqui)"
     _, existentes = api("GET", f"/repos/{organizacao}/{nome}/rulesets")
     atual = next((r for r in existentes or [] if isinstance(r, dict) and r.get("name") == NOME_DA_REGRA), None)
     if simular:

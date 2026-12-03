@@ -88,6 +88,10 @@ por repositório e precisa ser rodada de novo quando surgem repositórios novos.
 | **Básico** | todos | nada no dia a dia: ele continua enviando direto para a `main`. Só não consegue apagar a `main` nem reescrever o histórico dela |
 | **Equipe** | os que têm o *topic* `lara-equipe` | mudança só entra por pull request, com uma aprovação e com a verificação automática passando |
 
+O próprio `.github` fica no nível básico mesmo sendo compartilhado: os robôs da página da organização e do relatório
+de validades gravam direto na `main`, e o GitHub não permite liberar só esses robôs. Mudanças feitas por pessoas no
+`.github` devem passar por pull request, por combinado.
+
 Os administradores da organização podem passar por cima da regra em emergência, por exemplo para apagar do
 histórico uma senha publicada por engano.
 
