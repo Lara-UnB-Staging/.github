@@ -11,8 +11,8 @@ manter tudo funcionando sem precisar falar com quem montou.
   Scorecard, só informam: se saírem do ar, nenhum aluno fica travado.
 - **Tudo é texto simples.** Política, modelos, checklist e ferramentas são Markdown, YAML e Python guardados em git.
   Se um dia o laboratório precisar sair do GitHub, o histórico inteiro vai junto para outro serviço.
-- **Há cópia fora do GitHub.** O [Software Heritage](https://www.softwareheritage.org), arquivo público mantido pela
-  UNESCO e pelo Inria, guarda cópias dos repositórios públicos do GitHub. Para garantir uma cópia atual de um projeto
+- **Há cópia fora do GitHub.** O [Software Heritage](https://www.softwareheritage.org), arquivo público criado pelo Inria
+  em parceria com a UNESCO, guarda cópias dos repositórios públicos do GitHub. Para garantir uma cópia atual de um projeto
   importante (por exemplo, no fim de um TCC), use o *Save Code Now* do site com o endereço do repositório. Projetos
   com *release* no [Zenodo](https://zenodo.org) também ficam com uma cópia e um DOI.
 - **Tudo o que vence está anotado.** Cada peça de fora tem data de validade, fonte oficial e plano B no arquivo
