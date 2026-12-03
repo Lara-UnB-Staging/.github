@@ -12,6 +12,7 @@ Uso::
 import argparse
 import json
 import os
+import re
 import sys
 from collections import Counter
 from pathlib import Path
@@ -91,6 +92,9 @@ def main():
     achados = ler_sarif(a.sarif)
     metricas = Path(a.metricas).read_text(encoding="utf-8", errors="replace") if a.metricas and \
         Path(a.metricas).is_file() else ""
+    # Tira as cores do terminal e as linhas de progresso, que não fazem sentido na página.
+    metricas = "\n".join(ln.rstrip() for ln in re.sub(r"\x1b\[[0-9;]*m", "", metricas).splitlines()
+                         if ln.strip() and not re.match(r"\s*\[\d/\d\]", ln))
     texto = resumo(achados, metricas)
     print(texto)
     destino = os.environ.get("GITHUB_STEP_SUMMARY")

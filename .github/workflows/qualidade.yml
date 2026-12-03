@@ -84,28 +84,31 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ github.repository_owner }}/.github
-          path: .lara-ferramentas
-          persist-credentials: false
       - name: Instalar o Qlty
         run: |
           curl -fsSL https://qlty.sh | sh
           echo "$HOME/.qlty/bin" >> "$GITHUB_PATH"
       - name: Medir
+        env:
+          NO_COLOR: "1"
         run: |
           qlty --version
           [ -f .qlty/qlty.toml ] || qlty init --no --skip-plugins > /dev/null 2>&1 || true
-          qlty smells --all --sarif --no-snippets > smells.sarif || true
-          qlty metrics --all --max-depth 1 > metricas.txt 2>&1 || true
-          python3 .lara-ferramentas/ferramentas/qlty_resumo.py smells.sarif --metricas metricas.txt --json qlty.json
+          qlty smells --all --sarif --no-snippets > "$RUNNER_TEMP/smells.sarif" || true
+          qlty metrics --all --max-depth 1 --quiet > "$RUNNER_TEMP/metricas.txt" 2>&1 || true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: ${{ github.repository_owner }}/.github
+          path: .lara-ferramentas
+          persist-credentials: false
+      - name: Resumir
+        run: |
+          mkdir -p qlty-resultado
+          cp "$RUNNER_TEMP/smells.sarif" "$RUNNER_TEMP/metricas.txt" qlty-resultado/
+          python3 .lara-ferramentas/ferramentas/qlty_resumo.py qlty-resultado/smells.sarif             --metricas qlty-resultado/metricas.txt --json qlty-resultado/qlty.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always()
         with:
           name: qlty
-          path: |
-            qlty.json
-            smells.sarif
-            metricas.txt
+          path: qlty-resultado/
           retention-days: 90
