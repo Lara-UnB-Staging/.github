@@ -17,7 +17,7 @@ SEGREDOS = [
     ("chave do Google", re.compile(r"\bAIza[0-9A-Za-z_\-]{35}\b")),
     ("token do Slack", re.compile(r"\bxox[baprs]-[0-9A-Za-z\-]{10,}\b")),
     ("senha escrita no código",
-     re.compile(r"(?i)\b(password|passwd|senha|secret|api_key|apikey|token)\b\s*[:=]\s*['\"][^'\"\s]{6,}['\"]")),
+     re.compile(r"(?i)\b\w*(password|passwd|senha|secret|api_key|apikey|token)\w*\s*[:=]\s*['\"][^'\"\s]{6,}['\"]")),
 ]
 
 INSTALAR = re.compile(r"(?im)^#{1,4}.*(instala|install|requisito|requirement|depend|setup|configura|build|compila)")
