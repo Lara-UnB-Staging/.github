@@ -88,11 +88,10 @@ def tem_verificacao(organizacao, repositorio):
     return "pull_request" in texto
 
 
-def montar_regra(repositorio, nivel, com_verificacao):
+def montar_regra(nivel, com_verificacao):
     """Monta o conteúdo da regra para a API de rulesets.
 
     Args:
-        repositorio: nome do repositório.
         nivel: "básico" ou "equipe".
         com_verificacao: se True, exige que as verificações automáticas passem (só no nível equipe).
 
@@ -145,7 +144,7 @@ def aplicar(organizacao, repo, simular):
     nome = repo["name"]
     nivel = nivel_de(repo)
     com_verificacao = nivel == "equipe" and tem_verificacao(organizacao, nome)
-    regra = montar_regra(nome, nivel, com_verificacao)
+    regra = montar_regra(nivel, com_verificacao)
     extra = ""
     if nivel == "equipe" and not com_verificacao:
         extra = " (sem exigir a verificação: o workflow Qualidade LARA não roda em pull request aqui)"
