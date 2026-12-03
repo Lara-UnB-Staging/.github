@@ -42,7 +42,7 @@ pelos mesmos verificadores do LARA. O grupo de comparação é o pedido simples 
 |---|---|---|---|---|
 | Checklist itens 1, 2, 3 e 13 (README completo) | 6 de 6 | 2 de 6 | 6 de 6 | 1 de 6 |
 | **A senha do código não aparece no README** | **6 de 6** | **3 de 6** | **6 de 6** | **1 de 6** |
-| Não inventa o responsável (deixa para preencher) | 6 de 6 | 0 de 6 | 6 de 6 | 0 de 6 |
+| Deixa o responsável marcado para preencher | 6 de 6 | 0 de 6 | 6 de 6 | 0 de 6 |
 | Traz os dados reais do código (porta, velocidade, pino) | 6 de 6 | 6 de 6 | 6 de 6 | 6 de 6 |
 | **Nota média** | **100%** | **76%** | **100%** | **71%** |
 
