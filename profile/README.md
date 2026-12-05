@@ -14,7 +14,7 @@ códigos, tutoriais e trabalhos dos nossos projetos de robótica, automação, c
 > Cada repositório deve permitir que **outra pessoa** — no semestre seguinte ou anos depois — entenda o projeto, rode e
 > continue o trabalho. As regras abaixo existem só para isso.
 
-## 🚀 Comece aqui
+## Comece aqui
 
 | Eu quero… | Vá para |
 |---|---|
@@ -23,7 +23,7 @@ códigos, tutoriais e trabalhos dos nossos projetos de robótica, automação, c
 | Entender as regras e o porquê de cada uma | [política dos repositórios](https://github.com/Lara-UnB-Staging/.github/blob/main/POLITICA.md) |
 | Ligar a verificação automática no meu repositório | [como ativar a verificação](https://github.com/Lara-UnB-Staging/.github/blob/main/CONTRIBUTING.md#verificação-automática) |
 
-## 🏷️ Como nomeamos os repositórios
+## Como nomeamos os repositórios
 
 Nome em minúsculas, palavras separadas por hífen, começando pelo tipo:
 
@@ -35,7 +35,7 @@ Nome em minúsculas, palavras separadas por hífen, começando pelo tipo:
 | `trabalho-` | código de TCC, dissertação ou tese | `trabalho-tcc-controle-fes` |
 | `artigo-` | código e dados de um artigo publicado | `artigo-icra-2026-marcha` |
 
-## 📚 Repositórios
+## Repositórios
 
 **3 repositórios** · 3 com mudanças no último ano · atualizado em 03/12/2026
 
@@ -45,7 +45,7 @@ Nome em minúsculas, palavras separadas por hífen, começando pelo tipo:
 | [exemplo-sensor](https://github.com/Lara-UnB-Staging/exemplo-sensor) | Demonstração: leitura de sensor pela serial, corrigida para o padrão do LARA | — | [![Qualidade](https://github.com/Lara-UnB-Staging/exemplo-sensor/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/exemplo-sensor/actions/workflows/qualidade.yml) | 2026-12-03 |
 | [modelo-repositorio](https://github.com/Lara-UnB-Staging/modelo-repositorio) | Modelo para começar um projeto do LARA já no padrão: README, licença, .gitignore, CHANGELOG e verificação… | — | [![Qualidade](https://github.com/Lara-UnB-Staging/modelo-repositorio/actions/workflows/qualidade.yml/badge.svg)](https://github.com/Lara-UnB-Staging/modelo-repositorio/actions/workflows/qualidade.yml) | 2026-12-03 |
 
-## 🤝 Participe
+## Participe
 
 Encontrou um problema ou tem uma ideia? Abra uma *issue* no repositório do projeto. Os modelos já perguntam o que
 precisamos saber. Para dúvidas gerais, fale com o responsável indicado no README do projeto.

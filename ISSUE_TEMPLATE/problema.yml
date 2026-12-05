@@ -1,4 +1,4 @@
-name: 🐞 Algo não funciona
+name: Algo não funciona
 description: O projeto não instala, não roda ou dá resultado errado
 labels: ["problema"]
 body:

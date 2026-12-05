@@ -65,7 +65,7 @@ def resumo(achados, metricas):
     """
     linhas = ["## Manutenibilidade (Qlty)", ""]
     if not achados:
-        linhas.append("✅ Nenhum trecho difícil de manter encontrado.")
+        linhas.append("Nenhum trecho difícil de manter encontrado.")
     else:
         linhas += [f"**{len(achados)} trecho(s)** que podem dificultar a vida de quem continuar o projeto "
                    "(informativo, não bloqueia):", "", "| Tipo | Quantidade |", "|---|---|"]

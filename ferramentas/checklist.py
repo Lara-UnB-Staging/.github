@@ -452,15 +452,15 @@ def resumo(itens, commits, repo):
     Returns:
         Par ``(texto, aprovado)``; aprovado é falso se faltar item obrigatório.
     """
-    simbolo = {True: "✅", False: "❌", None: "➖"}
+    simbolo = {True: "ok", False: "falta", None: "—"}
     faltam = [i for i in itens if i["nivel"] == "obrigatório" and i["ok"] is False]
     avisos = [i for i in itens if i["nivel"] in ("recomendado", "herdado") and i["ok"] is False]
     linhas = [f"## Checklist do LARA — {repo or 'repositório local'}", "",
               f"**Nota: {nota(itens)}%** dos itens verificáveis atendidos. "
-              + ("**Aprovado** ✅" if not faltam else f"**Faltam {len(faltam)} item(ns) obrigatório(s)** ❌"), "",
+              + ("**Aprovado**" if not faltam else f"**Faltam {len(faltam)} item(ns) obrigatório(s)**"), "",
               "| # | Item | Nível | Resultado | Detalhe |", "|---|---|---|---|---|"]
     for i in itens:
-        r = "⚠️" if i["ok"] is False and i["nivel"] != "obrigatório" else simbolo[i["ok"]]
+        r = "aviso" if i["ok"] is False and i["nivel"] != "obrigatório" else simbolo[i["ok"]]
         linhas.append(f"| {i['num']} | {i['titulo']} | {i['nivel']} | {r} | {i['detalhe']} |")
     if commits:
         linhas += ["", f"Mensagens de *commit* no padrão `tipo: o que mudou`: **{commits[0]} de {commits[1]}** "
@@ -482,7 +482,7 @@ def main():
     p.add_argument("--json", help="grava o resultado em JSON neste caminho")
     p.add_argument("--nao-bloquear", action="store_true", help="sempre sai com código 0")
     a = p.parse_args()
-    # O console do Windows não usa UTF-8 por padrão e quebraria ao mostrar ✅ e ❌.
+    # O console do Windows não usa UTF-8 por padrão e quebraria ao mostrar acentos.
     sys.stdout.reconfigure(encoding="utf-8")
     token = os.environ.get("GITHUB_TOKEN", "")
     itens, commits = avaliar(a.pasta, a.repo, token)

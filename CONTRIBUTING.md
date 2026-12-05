@@ -1,4 +1,4 @@
-# 🤝 Como contribuir com os projetos do LARA
+# Como contribuir com os projetos do LARA
 
 Este guia vale para todos os repositórios do laboratório, a menos que o projeto tenha o seu próprio.
 Não precisa ser de software para seguir: são cinco passos.
@@ -8,7 +8,7 @@ Não precisa ser de software para seguir: são cinco passos.
 1. **Crie uma *branch*** a partir da `main` com um nome curto: `ajuste-leitura-imu`, `docs-instalacao-linux`.
 2. **Faça as mudanças** e grave com mensagens claras (veja abaixo).
 3. **Abra um *pull request*** (PR). O modelo já traz as perguntas que precisamos.
-4. **Espere a verificação automática** ficar verde ✅. Se ficar vermelha ❌, a mensagem diz o que falta.
+4. **Espere a verificação automática** ficar verde. Se ficar vermelha, a mensagem diz o que falta.
 5. **Peça para alguém olhar** (colega, orientador ou responsável pelo repositório) e junte na `main`.
 
 > **Trabalha sozinho no projeto?** Os passos são os mesmos, menos o 5: assim que a verificação ficar verde, você

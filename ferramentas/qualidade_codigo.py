@@ -513,10 +513,10 @@ def erros_c_no_codigo_novo(c, mudancas):
 
 
 def formatar_pct(valor):
-    """Mostra a porcentagem com o símbolo de atendido (80% ou mais) ou de atenção."""
+    """Mostra a porcentagem e avisa quando ela fica abaixo da meta de 80%."""
     if valor is None:
         return "—"
-    return f"{'✅' if valor >= 80 else '⚠️'} {valor}%"
+    return f"{valor}%" if valor >= 80 else f"{valor}% (abaixo da meta)"
 
 
 def tabela(py, c, novo):
@@ -535,11 +535,11 @@ def tabela(py, c, novo):
         graves = py["erros_que_impedem_rodar"]
         nota = py["pylint_nota"]
         linhas_md += [
-            f"| Python | Erros que impedem o código de rodar | {'❌ ' + str(len(graves)) if graves else '✅ 0'} "
+            f"| Python | Erros que impedem o código de rodar | {len(graves)} "
             "| sintaxe inválida ou nome inexistente: **bloqueia** |",
         ]
         if py.get("python2"):
-            linhas_md.append(f"| Python | Arquivos em Python 2 (legado) | ℹ️ {len(py['python2'])} | permitido; declare "
+            linhas_md.append(f"| Python | Arquivos em Python 2 (legado) | {len(py['python2'])} | permitido; declare "
                              "a versão na seção 'Ambiente testado' do README (item 15 do checklist) |")
         linhas_md += [
             f"| Python | Nota do pylint (0 a 10) | {nota if nota is not None else '—'} "
@@ -554,7 +554,7 @@ def tabela(py, c, novo):
             linhas_md.append("| C/C++ | cppcheck | não instalado | — |")
         else:
             linhas_md += [
-                f"| C/C++ | Possíveis erros (cppcheck) | {'⚠️ ' if c['cppcheck_erros_avisos'] else '✅ '}"
+                f"| C/C++ | Possíveis erros (cppcheck) | "
                 f"{c['cppcheck_erros_avisos']} | no código antigo, só avisa; no novo, erro grave bloqueia |",
                 f"| C/C++ | Sugestões de estilo | {c['cppcheck_estilo']} | melhorias opcionais |",
             ]
@@ -566,11 +566,11 @@ def tabela(py, c, novo):
     if novo is not None:
         linhas_md += [
             f"| Código novo | Funções, classes e arquivos novos sem explicação "
-            f"| {'❌ ' + str(len(novo['sem_explicacao'])) if novo['sem_explicacao'] else '✅ 0'} | **bloqueia** |",
+            f"| {len(novo['sem_explicacao'])} | **bloqueia** |",
         ]
         if c:
             linhas_md.append(f"| Código novo | Erros graves do cppcheck "
-                             f"| {'❌ ' + str(len(novo['erros_cppcheck'])) if novo['erros_cppcheck'] else '✅ 0'} "
+                             f"| {len(novo['erros_cppcheck'])} "
                              "| **bloqueia** |")
     return linhas_md
 
@@ -593,7 +593,7 @@ def resumo(res):
     graves = py["erros_que_impedem_rodar"] if py else []
     pendencias_novas = (novo["sem_explicacao"] + novo["erros_cppcheck"]) if novo else []
     bloqueia = bool(graves or pendencias_novas)
-    linhas_md += ["**Aprovado** ✅" if not bloqueia else "**Há o que corrigir antes de juntar** ❌", ""]
+    linhas_md += ["**Aprovado**" if not bloqueia else "**Há o que corrigir antes de juntar**", ""]
     if novo is None:
         linhas_md += ["Sem base de comparação (primeiro envio ou execução agendada): o código novo não foi "
                       "separado do antigo, então só os erros que impedem rodar bloqueiam.", ""]
@@ -645,7 +645,7 @@ def main():
     p.add_argument("--base", default="", help="commit de comparação; separa o código novo do antigo")
     p.add_argument("--nao-bloquear", action="store_true")
     a = p.parse_args()
-    # O console do Windows não usa UTF-8 por padrão e quebraria ao mostrar ✅ e ❌.
+    # O console do Windows não usa UTF-8 por padrão e quebraria ao mostrar acentos.
     sys.stdout.reconfigure(encoding="utf-8")
     raiz = Path(a.pasta).resolve()
     res = {}

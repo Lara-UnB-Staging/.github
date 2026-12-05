@@ -1,4 +1,4 @@
-# 🔧 Manutenção do sistema de repositórios
+# Manutenção do sistema de repositórios
 
 Este documento é para quem cuida da organização do LARA no GitHub. Ele diz o que o sistema usa, o que vence, o que
 roda sozinho e o que fazer quando alguma peça sai do ar. Foi escrito para que qualquer pessoa do laboratório consiga

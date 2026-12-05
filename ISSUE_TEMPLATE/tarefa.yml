@@ -1,4 +1,4 @@
-name: 📋 Tarefa
+name: Tarefa
 description: Registre uma tarefa da equipe
 labels: ["tarefa"]
 body:

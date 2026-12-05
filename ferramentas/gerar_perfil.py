@@ -16,8 +16,8 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 
-TIPOS = {"projeto-": "🔬 projeto", "pacote-": "📦 pacote", "tutorial-": "📖 tutorial", "trabalho-": "🎓 trabalho",
-         "artigo-": "📄 artigo"}
+TIPOS = {"projeto-": "projeto", "pacote-": "pacote", "tutorial-": "tutorial", "trabalho-": "trabalho",
+         "artigo-": "artigo"}
 ATIVO_DIAS = 365
 
 

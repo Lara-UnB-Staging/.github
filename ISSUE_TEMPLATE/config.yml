@@ -1,8 +1,8 @@
 blank_issues_enabled: true
 contact_links:
-  - name: 📘 Política e checklist dos repositórios
+  - name: Política e checklist dos repositórios
     url: https://github.com/Lara-UnB-Staging/.github/blob/main/POLITICA.md
     about: As regras do LARA e o porquê de cada uma
-  - name: 🔒 Problema de segurança
+  - name: Problema de segurança
     url: https://github.com/Lara-UnB-Staging/.github/blob/main/SECURITY.md
     about: Senha ou dado publicado por engano? Não abra issue pública, veja aqui

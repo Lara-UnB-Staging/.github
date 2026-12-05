@@ -1,4 +1,4 @@
-# 📘 Política dos repositórios do LARA
+# Política dos repositórios do LARA
 
 ## Para que serve
 
@@ -47,7 +47,7 @@ verificação automática do LARA
         │
    ┌────┴─────────────┐
    ▼                  ▼
-✅ tudo certo      ❌ falta algo obrigatório
+tudo certo         falta algo obrigatório
 pode juntar        a mensagem diz o quê e como resolver
 ```
 
