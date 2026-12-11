@@ -41,6 +41,7 @@ HARDWARE = re.compile(r"(?im)^#{1,4}.*(hardware|interface|t[oó]pico|topic|pinag
                       r"|dispositivo|device|n[oó]s|nodes|api)")
 CONFIG_REAL = re.compile(r"(?i)^(\.env|config\.(ya?ml|json|ini|toml)|settings\.(ya?ml|json|ini|toml)"
                          r"|secrets?\.(ya?ml|json))$")
+TEXTO_DO_MODELO = re.compile(r"(?m)^#\s*Nome do projeto\s*$|Em duas ou três frases: o que este projeto faz")
 CONFIG_EXEMPLO = re.compile(r"(?i)(example|exemplo|sample|template|modelo)")
 CONVENCIONAL = re.compile(r"^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^)]+\))?!?: .+")
 AMBIENTE = re.compile(r"(?im)^#{1,4}.*(ambiente testado|ambiente de teste|tested (on|environment)|compatibilidade"
@@ -212,9 +213,20 @@ def itens_readme(raiz):
     faltas = [nome for nome, padrao in (("falta 'Como instalar'", INSTALAR), ("falta 'Como rodar'", RODAR))
               if not padrao.search(texto)]
     docs_hw = bool(HARDWARE.search(texto)) or any((raiz / d).is_dir() for d in ("docs", "doc", "documentacao"))
+    do_modelo = bool(TEXTO_DO_MODELO.search(texto)) and \
+        not os.environ.get("GITHUB_REPOSITORY", "").endswith("/modelo-repositorio")
+    if not readme:
+        detalhe_1 = "sem README"
+    elif do_modelo:
+        detalhe_1 = "o README ainda tem o texto do modelo"
+    else:
+        detalhe_1 = f"{palavras} palavras de texto"
     return [
-        novo_item("1", "README explica o que é o projeto", "obrigatório", bool(readme) and palavras >= 40,
-                  f"{palavras} palavras de texto" if readme else "sem README",
+        novo_item("1", "README explica o que é o projeto", "obrigatório",
+                  bool(readme) and palavras >= 40 and not do_modelo, detalhe_1,
+                  "Troque o título 'Nome do projeto' e o parágrafo de exemplo do modelo por 2 ou 3 frases sobre o "
+                  "que o seu projeto faz e para quê; o prompt do README faz isso por você."
+                  if do_modelo else
                   "Crie o README.md a partir do modelo do LARA e escreva 2 ou 3 frases sobre o que o projeto "
                   "faz e para quê."),
         novo_item("2", "README tem como instalar e como rodar", "obrigatório", not faltas,

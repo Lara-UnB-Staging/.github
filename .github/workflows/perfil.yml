@@ -31,4 +31,4 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add profile/README.md
-          git diff --cached --quiet || git commit -m "docs: atualiza a tabela de repositórios" && git push
+          git diff --cached --quiet || { git commit -m "docs: atualiza a tabela de repositórios" && git pull --rebase && git push; }
